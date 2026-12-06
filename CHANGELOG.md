@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.1](https://github.com/Flupster/mtv-ui/compare/v1.2.0...v1.2.1) (2026-12-06)
+
+### Bug Fixes
+
+* **analytics:** don't count the stall while a stream first buffers ([818d173](https://github.com/Flupster/mtv-ui/commit/818d1735748364984750f26458973e5cd12adfaf))
+
+### Performance
+
+* load smaller TMDB images and woff2 fonts ([5321d01](https://github.com/Flupster/mtv-ui/commit/5321d011314d11ac404f714dd5632c4ed25fd581))
+
+### Refactoring
+
+* **auth:** log sign-in state through the shared logger ([505602e](https://github.com/Flupster/mtv-ui/commit/505602ef1c936a075cf667983178048fc194c360))
+* log through one console logger with a badge per area ([cf728bb](https://github.com/Flupster/mtv-ui/commit/cf728bb642fc11f095bfddff6b2138ccbe25fa2c))
+
 ## [1.2.0](https://github.com/Flupster/mtv-ui/compare/v1.1.0...v1.2.0) (2026-12-06)
 
 ### Features
