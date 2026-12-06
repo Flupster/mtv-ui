@@ -18,10 +18,31 @@ Works with [Bun](https://bun.sh) or with Node.js (22.12+, 24, or 26+) and npm.
 | `bun run format`    | `npm run format`    | Format (oxfmt); `format:check` only reports                    |
 | `bun run test`      | `npm test`          | Unit and component tests (Vitest); `test:watch` reruns on save |
 | `bun run build`     | `npm run build`     | Type-check, then build to `dist/`                              |
+| `bun run release`   | `npm run release`   | Bump the version, tag, build and deploy (see below)            |
 
 Only `bun.lock` is committed, so npm installs resolve the newest versions allowed by `package.json`.
 
 The socket connects to `https://minusten.tv`. The `/api` requests are relative: in production nginx sends them to the backend, and in dev (and `vite preview`) Vite proxies them to minusten.tv. So in dev they hit the **live** backend; an uploaded subtitle reaches real viewers. `/session` (Discord sign-in) only works on the site itself.
+
+## Releasing
+
+Versions follow [SemVer](https://semver.org) and are worked out from the [Conventional Commits](https://www.conventionalcommits.org) since the last release:
+
+- `fix:` → patch (1.0.0 → 1.0.1)
+- `feat:` → minor (1.0.0 → 1.1.0)
+- a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) → major (1.0.0 → 2.0.0)
+
+`npm run release` (or `bun run release`) does the whole release:
+
+1. It checks the working tree is clean on `main`, and that typecheck, lint, format and tests pass.
+2. It bumps `package.json`, adds the release to `CHANGELOG.md`, and commits and tags it as `vX.Y.Z`.
+3. It builds, then deploys `dist/` with rsync.
+
+Add `--dry-run` to see what it would do without committing, tagging or deploying. If HEAD is already a release, it skips the bump and redeploys.
+
+The deploy target comes from `DEPLOY_TARGET` in `.env.local`, which is git-ignored, e.g. `DEPLOY_TARGET=host:/path/to/www/`.
+
+The help popup (`?`) shows the running version, e.g. `v1.2.0 · d03e6f9`. On the dev server it reads `v1.2.0-dev · d03e6f9`, with `*` after the commit when there are uncommitted changes.
 
 ## How it works
 
