@@ -131,3 +131,37 @@ describe("AnalyticsTable", () => {
     expect(rowFor("Other")).not.toHaveClass("bg-white/10");
   });
 });
+
+describe("AnalyticsTable playback details", () => {
+  it("shows the browser under the name", () => {
+    serve([{ ...viewer, browser: "Edge 131 · Linux" }]);
+    render(<AnalyticsTable />);
+    expect(within(rowFor("Ominae")).getByText("Edge 131 · Linux")).toBeInTheDocument();
+  });
+
+  it("only mentions stalls and dropped frames when there are some", () => {
+    serve([
+      { ...viewer, stalls: 0, droppedFrames: 0 },
+      { ...viewer, user: "Choppy", stalls: 4, droppedFrames: 0.031 },
+    ]);
+    render(<AnalyticsTable />);
+    expect(within(rowFor("Ominae")).queryByText(/stall|dropped/)).toBeNull();
+    expect(within(rowFor("Choppy")).getByText("4 stalls · 3.1% dropped")).toHaveClass("text-amber-300");
+  });
+
+  it("flags a viewer muted because the browser blocked sound", () => {
+    serve([
+      { ...viewer, muted: true, autoMuted: true },
+      { ...viewer, user: "Quiet", muted: true, autoMuted: false },
+    ]);
+    render(<AnalyticsTable />);
+    expect(within(rowFor("Ominae")).getByLabelText(/haven't clicked/)).toHaveClass("text-amber-300");
+    expect(within(rowFor("Quiet")).getByLabelText("Muted")).toHaveClass("text-white");
+  });
+
+  it("shows when the tab is in the background", () => {
+    serve([{ ...viewer, hidden: true }]);
+    render(<AnalyticsTable />);
+    expect(within(rowFor("Ominae")).getByLabelText("Tab in the background")).toHaveClass("text-white");
+  });
+});

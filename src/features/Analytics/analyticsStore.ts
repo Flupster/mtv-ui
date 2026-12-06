@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { formatVersion } from "@/config/version";
+import { describeBrowser } from "./browser";
 
 type AnalyticsStore = AnalyticsData & {
   updateAnalyticsStore: <K extends keyof AnalyticsData>(key: K, value: AnalyticsData[K]) => void;
@@ -25,6 +26,12 @@ export const useAnalyticsStore = create<AnalyticsStore>((set) => ({
   bandwidth: -1,
   totalBytes: 0,
   version: formatVersion(),
+  muted: false,
+  autoMuted: false,
+  hidden: typeof document !== "undefined" && document.visibilityState === "hidden",
+  stalls: 0,
+  droppedFrames: -1,
+  browser: typeof navigator !== "undefined" ? describeBrowser(navigator.userAgent) : "",
   updateAnalyticsStore: (key, value) => set(() => ({ [key]: value })),
 }));
 

@@ -2,16 +2,34 @@ import { useEffect } from "react";
 import { socket } from "@/lib/socket";
 import { getAnalyticsData, setAnalytics, useAnalyticsStore } from "./analyticsStore";
 import { usePlayer } from "@/features/Player/usePlayer";
-import { FragmentLoadingCompletedEvent, FragmentRequest } from "dashjs";
+import { useAudioStore } from "@/features/Player/audioStore";
+import { BufferEvent, FragmentLoadingCompletedEvent, FragmentRequest } from "dashjs";
 
 /** How often our analytics are reported to the server, at most. */
 const REPORT_EVERY_MS = 1000;
 
+/** Stalls are counted over this window, so the number reflects how playback is going now. */
+const STALL_WINDOW_MS = 10 * 60 * 1000;
+
+/** The share of frames the browser dropped so far, or -1 before any were decoded. */
+const droppedShare = (video: HTMLVideoElement | null) => {
+  const quality = video?.getVideoPlaybackQuality?.();
+  if (!quality || !quality.totalVideoFrames) return -1;
+  return quality.droppedVideoFrames / quality.totalVideoFrames;
+};
+
 /** Collects playback stats into the analytics store and reports them to the server. Renders nothing. */
 const Analytics = () => {
-  const { player } = usePlayer();
+  const { player, videoRef } = usePlayer();
 
   useEffect(() => {
+    let stallTimes: number[] = [];
+    const recentStalls = () => {
+      const since = Date.now() - STALL_WINDOW_MS;
+      stallTimes = stallTimes.filter((t) => t >= since);
+      return stallTimes.length;
+    };
+
     const onPlaybackTimeUpdated = () => {
       if (!player.isReady()) return;
       setAnalytics({
@@ -19,7 +37,16 @@ const Analytics = () => {
         time: player.time(),
         paused: player.isPaused(),
         volume: player.getVolume(),
+        muted: videoRef.current?.muted ?? false,
+        stalls: recentStalls(),
+        droppedFrames: droppedShare(videoRef.current),
       });
+    };
+
+    const onBufferStalled = (e: BufferEvent) => {
+      if (e.mediaType !== "video") return;
+      stallTimes.push(Date.now());
+      setAnalytics({ stalls: recentStalls() });
     };
 
     const onFragmentLoadingCompleted = (e: FragmentLoadingCompletedEvent) => {
@@ -33,11 +60,29 @@ const Analytics = () => {
 
     player.on("playbackTimeUpdated", onPlaybackTimeUpdated);
     player.on("fragmentLoadingCompleted", onFragmentLoadingCompleted);
+    player.on("bufferStalled", onBufferStalled);
     return () => {
       player.off("playbackTimeUpdated", onPlaybackTimeUpdated);
       player.off("fragmentLoadingCompleted", onFragmentLoadingCompleted);
+      player.off("bufferStalled", onBufferStalled);
     };
-  }, [player]);
+  }, [player, videoRef]);
+
+  // Whether we're waiting for a click to unmute, and whether the tab is in the background.
+  useEffect(() => {
+    const onVisibility = () => setAnalytics({ hidden: document.visibilityState === "hidden" });
+    const syncMuted = ({ autoMuted }: { autoMuted: boolean }) =>
+      setAnalytics({ autoMuted, muted: videoRef.current?.muted ?? autoMuted });
+
+    onVisibility();
+    syncMuted(useAudioStore.getState());
+    document.addEventListener("visibilitychange", onVisibility);
+    const unsubscribe = useAudioStore.subscribe(syncMuted);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      unsubscribe();
+    };
+  }, [videoRef]);
 
   // Report changes, throttled: the first change is sent right away, any later ones at most once per interval.
   useEffect(() => {

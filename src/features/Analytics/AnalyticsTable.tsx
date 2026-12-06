@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { socket } from "@/lib/socket";
 import useAuthStore from "@/features/Auth/authStore";
-import { ArrowsClockwise, CornersOut, Pause, Play, Spinner } from "@phosphor-icons/react";
+import { ArrowsClockwise, CornersOut, EyeSlash, Pause, Play, SpeakerSlash, Spinner } from "@phosphor-icons/react";
 import { LABEL } from "@/components/ui/styles";
 import { compareVersions, desyncTone, formatNumber, isValidDesync, splitVersion } from "./format";
 
@@ -38,11 +38,46 @@ const Desync = ({ ms }: { ms: number | undefined }) => {
   return <span className={desyncTone(ms)}>{formatNumber("desync", ms)}</span>;
 };
 
-const StatusIcon = ({ on, label, children }: { on: boolean; label: string; children: ReactNode }) => (
-  <span title={label} aria-label={label} className={on ? "text-white" : "text-white/15"}>
+const StatusIcon = ({
+  on,
+  label,
+  warn = false,
+  children,
+}: {
+  on: boolean;
+  label: string;
+  /** Show in amber when on: something the viewer probably doesn't know about. */
+  warn?: boolean;
+  children: ReactNode;
+}) => (
+  <span title={label} aria-label={label} className={on ? (warn ? "text-amber-300" : "text-white") : "text-white/15"}>
     {children}
   </span>
 );
+
+const mutedLabel = (row: Row) => {
+  if (row.autoMuted) return "Muted: the browser blocked sound and they haven't clicked yet";
+  if (row.muted) return "Muted";
+  return "Not muted";
+};
+
+/** Buffer, with "2 stalls · 0.4% dropped" underneath when there are any; amber once playback is clearly struggling. */
+const Playback = ({ row }: { row: Row }) => {
+  const stalls = num(row, "stalls");
+  const dropped = num(row, "droppedFrames");
+  const parts: string[] = [];
+  // Only mention problems, so rows where playback is fine stay clean.
+  if (stalls) parts.push(`${stalls} ${stalls === 1 ? "stall" : "stalls"}`);
+  if (dropped !== undefined && dropped >= 0.001) parts.push(`${(dropped * 100).toFixed(1)}% dropped`);
+  const struggling = (stalls ?? 0) >= 3 || (dropped ?? 0) >= 0.02;
+  return (
+    <Stack
+      main={fmt(row, "buffered")}
+      sub={parts.length ? <span className={struggling ? "text-amber-300" : ""}>{parts.join(" · ")}</span> : undefined}
+      title="Seconds buffered; stalls in the last 10 minutes and frames dropped since the page loaded"
+    />
+  );
+};
 
 type Column = {
   label: string;
@@ -54,7 +89,7 @@ type Column = {
 const COLUMNS: Column[] = [
   {
     label: "Status",
-    keys: ["paused", "syncing", "fullscreen"],
+    keys: ["paused", "syncing", "fullscreen", "muted", "autoMuted", "hidden"],
     render: (row) => (
       <div className="flex items-center gap-1.5 text-sm">
         <StatusIcon on label={row.paused ? "Paused" : "Playing"}>
@@ -65,6 +100,12 @@ const COLUMNS: Column[] = [
         </StatusIcon>
         <StatusIcon on={!!row.fullscreen} label={row.fullscreen ? "Fullscreen" : "Windowed"}>
           <CornersOut weight="bold" />
+        </StatusIcon>
+        <StatusIcon on={!!row.muted || !!row.autoMuted} warn={!!row.autoMuted} label={mutedLabel(row)}>
+          <SpeakerSlash weight="bold" />
+        </StatusIcon>
+        <StatusIcon on={!!row.hidden} label={row.hidden ? "Tab in the background" : "Tab visible"}>
+          <EyeSlash weight="bold" />
         </StatusIcon>
       </div>
     ),
@@ -86,7 +127,7 @@ const COLUMNS: Column[] = [
     keys: ["latency", "bandwidth"],
     render: (row) => <Stack main={fmt(row, "latency")} sub={fmt(row, "bandwidth")} title="Latency, bandwidth" />,
   },
-  { label: "Buffer", keys: ["buffered"], render: (row) => fmt(row, "buffered") },
+  { label: "Buffer", keys: ["buffered", "stalls", "droppedFrames"], render: (row) => <Playback row={row} /> },
   {
     label: "Stream",
     keys: ["source", "strategy"],
@@ -138,7 +179,7 @@ const COLUMNS: Column[] = [
 ];
 
 /** Keys shown by the user column or one of the grouped columns. Anything else the server sends gets its own column. */
-const KNOWN = new Set(["user", "ip", ...COLUMNS.flatMap((c) => c.keys)]);
+const KNOWN = new Set(["user", "ip", "browser", ...COLUMNS.flatMap((c) => c.keys)]);
 
 const Cell = ({ value }: { value: Value }) => {
   if (typeof value === "boolean") return <>{value ? "yes" : "no"}</>;
@@ -191,6 +232,7 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
           {rows.map((row, i) => {
             const name = text(row.user).replace(/^-$/, ""); // the server sends "-" for viewers who aren't signed in
             const ip = text(row.ip);
+            const details = [text(row.browser), ip].filter(Boolean).join(" · ");
             const isMe = !!user && name === user.name;
             return (
               <tr
@@ -200,7 +242,7 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
                 }`}
               >
                 <td className="px-3 py-1.5 whitespace-nowrap">
-                  <div className="max-w-44" title={[name, ip].filter(Boolean).join("\n")}>
+                  <div className="max-w-44" title={[name, text(row.browser), ip].filter(Boolean).join("\n")}>
                     <Stack
                       main={
                         name ? (
@@ -209,7 +251,7 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
                           <i className="text-whiteish/50">Guest</i>
                         )
                       }
-                      sub={ip ? <span className="block truncate">{ip}</span> : undefined}
+                      sub={details ? <span className="block truncate">{details}</span> : undefined}
                     />
                   </div>
                 </td>

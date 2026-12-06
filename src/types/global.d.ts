@@ -51,6 +51,18 @@ type AnalyticsData = {
   totalBytes: number;
   /** The app build, as formatVersion() shows it, e.g. "v1.2.0 · d03e6f9". */
   version: string;
+  /** The video is muted, whatever the volume says. */
+  muted: boolean;
+  /** Muted by us because the browser blocked sound; waiting for the viewer's first click. */
+  autoMuted: boolean;
+  /** The tab is in the background. */
+  hidden: boolean;
+  /** Times playback stalled for lack of buffered video in the last 10 minutes. */
+  stalls: number;
+  /** Share of video frames the browser dropped since the page loaded, 0–1; -1 if unknown. */
+  droppedFrames: number;
+  /** Short browser and OS, e.g. "Edge 131 · Linux". */
+  browser: string;
 };
 
 /** A row of the analytics table: a client's report, plus what the server adds. */
