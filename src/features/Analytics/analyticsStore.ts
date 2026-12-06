@@ -34,7 +34,7 @@ export const setAnalytics = (values: Partial<AnalyticsData>) => useAnalyticsStor
 
 /** The analytics values alone, without the store's functions: what is sent to the server. */
 export const getAnalyticsData = (): AnalyticsData => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars -- only here to leave the function out of `data`
   const { updateAnalyticsStore, ...data } = useAnalyticsStore.getState();
   return data;
 };
