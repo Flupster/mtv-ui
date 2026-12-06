@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/Flupster/mtv-ui/compare/v1.1.0...v1.2.0) (2026-12-06)
+
+### Features
+
+* **analytics:** group the analytics table into fewer, stacked columns ([42b6462](https://github.com/Flupster/mtv-ui/commit/42b6462e26be89ea45684b705264d8495ea2ee25))
+* **analytics:** report each viewer's app version and show it in the table ([2fde68e](https://github.com/Flupster/mtv-ui/commit/2fde68ec101366f92390b2402d73f456abc9d1bb))
+* **analytics:** show muted, background tab, stalls, dropped frames and browser ([c3c9073](https://github.com/Flupster/mtv-ui/commit/c3c90734cad57b670c3c7eda33e80def315ff1e9))
+
+### Bug Fixes
+
+* **analytics:** show a dash for desync readings a minute or more off ([2a5907f](https://github.com/Flupster/mtv-ui/commit/2a5907f23477d6252ad508a5c63c72c0bd774ead))
+
 ## [1.1.0](https://github.com/Flupster/mtv-ui/compare/v1.0.0...v1.1.0) (2026-12-06)
 
 ### Features
