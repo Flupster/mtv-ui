@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { CaretLeft, CaretRight, FilmSlate, Pause, Play } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
 import { BUTTON, BUTTON_PRIMARY, LABEL } from "@/components/ui/styles";
 import { logger } from "@/lib/log";
 import TmdbPoster from "./TmdbPoster";
@@ -122,11 +122,7 @@ function MovieSuggestor() {
       />
 
       {/* Header */}
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-[clamp(1.25rem,4vw,4rem)] pt-6">
-        <div className={`flex items-center gap-2 ${LABEL} text-whiteish/70`}>
-          <FilmSlate weight="fill" className="text-sm text-white/70" />
-          Nothing playing <Dot /> Suggestions from the library
-        </div>
+      <div className="absolute inset-x-0 top-0 flex items-center justify-end px-[clamp(1.25rem,4vw,4rem)] pt-6">
         <div className="flex items-center gap-2 font-sharetechmono text-xs text-whiteish/70 tabular-nums">
           {paused && (
             <span className="flex items-center gap-1 text-white/70">
