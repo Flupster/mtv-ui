@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.0](https://github.com/Flupster/mtv-ui/compare/v1.0.0...v1.1.0) (2026-12-06)
+
+### Features
+
+* **player:** auto fit zoom to the picture by detecting black bars ([348f8c9](https://github.com/Flupster/mtv-ui/commit/348f8c9a1498218e36de58ec26a4d583dc35da3c))
+* **player:** swap auto fit to 7 and the 21:9 zoom to 3 ([7c7911c](https://github.com/Flupster/mtv-ui/commit/7c7911cc19290716e477d3123f94f73a6a764ee2))
+* **ui:** style toasts to match the app's popups ([ab26876](https://github.com/Flupster/mtv-ui/commit/ab26876c20f8784886ea47e1bdcbbd37532716e0))
+
+### Performance
+
+* **player:** apply auto fit from the first frame and refine it while sampling ([185f67e](https://github.com/Flupster/mtv-ui/commit/185f67ed4dd49b76911c0280e900264fe805de61))
+
+### Build
+
+* skip the generated changelog when checking formatting ([5491d50](https://github.com/Flupster/mtv-ui/commit/5491d5010cbc31d032f6014ea5fee39dbda9a168))
+
 ## 1.0.0 (2026-12-06)
 
 ### Features
