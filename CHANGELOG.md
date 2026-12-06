@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.3.1](https://github.com/Flupster/mtv-ui/compare/v1.3.0...v1.3.1) (2026-12-06)
+
+### Bug Fixes
+
+* **suggestions:** give genres their own line on phones ([77ebbb8](https://github.com/Flupster/mtv-ui/commit/77ebbb882f32d0f2d6111f2be4e3d612c38034c6))
+* **suggestions:** show the whole poster on phones with the details right under it ([ce47eb7](https://github.com/Flupster/mtv-ui/commit/ce47eb7a3a720e26dde28417114826f651b08bbe))
+
 ## [1.3.0](https://github.com/Flupster/mtv-ui/compare/v1.2.1...v1.3.0) (2026-12-06)
 
 ### Features
