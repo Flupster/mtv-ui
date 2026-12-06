@@ -331,10 +331,10 @@ function MovieSuggestor() {
       )}
 
       {/* Countdown to the next one; runs out → advance. Holds while paused. */}
-      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10">
+      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/5">
         <div
           key={`${movie.tmdbId}-${pos}`}
-          className="h-full origin-left animate-countdown bg-gradient-to-r from-white/40 to-white/90"
+          className="h-full origin-left animate-countdown bg-gradient-to-r from-white/20 to-white/45"
           style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" }}
           onAnimationEnd={() => void go(pos + 1)}
         />
