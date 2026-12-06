@@ -1,33 +1,23 @@
-import { Star } from "@phosphor-icons/react";
 import { tmdbImage } from "./tmdbImage";
 
+/** The film's poster as a card that tilts towards you on hover; opens its IMDb page. */
 function TmdbPoster({ movie }: { movie: Movie }) {
-  const openImdbPopup = () =>
-    window.open(`https://www.imdb.com/title/${movie.imdbId}`, "_blank", "noopener,noreferrer");
+  if (!movie.remotePoster) return null;
 
   return (
-    <div className="cursor-pointer font-square" onClick={openImdbPopup}>
-      <img
-        src={tmdbImage(movie.remotePoster, "w780")}
-        alt={movie.title}
-        className="max-h-full max-w-full min-h-96 min-w-64 w-auto h-auto object-contain rounded-2xl drop-shadow-2xl"
-      />
-
-      {movie.ratings.imdb?.value && (
-        <div className="absolute -left-0.5 -bottom-0.5 px-2 py-1 flex items-center rounded-tr-lg rounded-bl-lg bg-black/70 backdrop-blur-sm text-gray-200 text-[clamp(1rem,0.8vw,1rem)] shadow-lg border-t border-r border-gray-600/30">
-          <span className="flex items-center">
-            <Star weight="fill" className="cursor-pointer mr-1" size={14} />
-            {movie.ratings.imdb.value.toFixed(1)}
-          </span>
-        </div>
-      )}
-
-      {movie.year && (
-        <div className="absolute -right-0.5 -bottom-0.5 px-2 py-1 flex items-center rounded-tl-lg rounded-br-lg bg-black/70 backdrop-blur-sm text-gray-200 text-[clamp(1rem,0.8vw,1rem)] shadow-lg border-t border-l border-gray-600/30">
-          <span>{movie.year}</span>
-        </div>
-      )}
-    </div>
+    <a
+      href={movie.imdbId ? `https://www.imdb.com/title/${movie.imdbId}` : undefined}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block [perspective:900px]"
+    >
+      <div className="relative aspect-[2/3] h-[clamp(11rem,40vh,26rem)] overflow-hidden rounded-xl border border-white/15 shadow-2xl shadow-black/70 transition duration-500 ease-out group-hover:[transform:rotateY(-6deg)_rotateX(3deg)_scale(1.03)]">
+        <img src={tmdbImage(movie.remotePoster, "w500")} alt={movie.title} className="h-full w-full object-cover" />
+        {/* Glossy sheen that slides across on hover */}
+        <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition duration-700 group-hover:translate-x-full" />
+        <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />
+      </div>
+    </a>
   );
 }
 

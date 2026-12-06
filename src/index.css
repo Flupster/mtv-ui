@@ -51,6 +51,41 @@ body {
   --font-bungee: "Bungee", sans-serif;
   --font-square: "Square", sans-serif;
   --color-greenish: #2f6b4f;
+
+  /* Movie suggestions: slow drift of the backdrop, crossfades, staggered text, the countdown bar */
+  --animate-kenburns: kenburns 30s ease-in-out infinite alternate;
+  --animate-fade-in: fade-in 1.4s ease-out both;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-countdown: countdown linear both;
+
+  @keyframes kenburns {
+    from {
+      transform: scale(1.08) translate(0, 0);
+    }
+    to {
+      transform: scale(1.22) translate(-2.5%, -1.5%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(4px);
+    }
+  }
+  @keyframes countdown {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
 .volume-slider {
@@ -94,11 +129,6 @@ body {
 .volume-slider::-moz-range-thumb:hover {
   background-color: rgb(255, 255, 255);
   transform: scale(1.1);
-}
-
-/* Vignette behind the movie suggestions */
-.bg-img-gradient {
-  background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.6) 60%, rgba(0, 0, 0, 0.9) 100%);
 }
 
 select option {
