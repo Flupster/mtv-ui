@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
 import { BUTTON, BUTTON_PRIMARY, LABEL } from "@/components/ui/styles";
 import { logger } from "@/lib/log";
@@ -244,18 +244,18 @@ function MovieSuggestor() {
               const next = at(p);
               return (
                 <button
-                  key={`${next.tmdbId}-${p}`}
+                  key={next.tmdbId}
                   onClick={() => void go(p)}
                   title={`${next.title} (${next.year})`}
-                  className="group relative aspect-[2/3] w-[clamp(2.75rem,4.2vw,4.5rem)] cursor-pointer overflow-hidden rounded-md border border-white/10 bg-white/5 shadow-lg shadow-black/50 transition duration-300 hover:-translate-y-1 hover:border-white/40 animate-rise"
-                  style={{ animationDelay: `${300 + i * 70}ms`, opacity: 1 - i * 0.12 } as CSSProperties}
+                  className="group relative aspect-[2/3] w-[clamp(2.75rem,4.2vw,4.5rem)] shrink-0 cursor-pointer overflow-hidden rounded-md border border-white/10 bg-white/5 shadow-lg shadow-black/50 transition duration-300 hover:-translate-y-1 hover:border-white/40"
+                  style={{ opacity: 1 - i * 0.12 }}
                 >
                   {next.remotePoster && (
                     <img
                       src={tmdbImage(next.remotePoster, "w154")}
                       alt={next.title}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      className="absolute inset-0 h-full w-full animate-fade-in object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   )}
                 </button>
