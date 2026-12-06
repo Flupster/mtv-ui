@@ -1,60 +1,133 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { socket } from "@/lib/socket";
 import useAuthStore from "@/features/Auth/authStore";
-import { Spinner } from "@phosphor-icons/react";
+import { ArrowsClockwise, CornersOut, Pause, Play, Spinner } from "@phosphor-icons/react";
 import { LABEL } from "@/components/ui/styles";
 import { desyncTone, formatNumber, isValidDesync } from "./format";
 
-type Value = string | number | boolean | string[] | null;
+type Value = string | number | boolean | string[] | null | undefined;
 type Row = Record<string, Value>;
 
 const POLL_MS = 1000;
+const DASH = "–";
 
-// Friendly column names. Columns the server sends that aren't listed here show under their raw key.
-const LABELS: Record<string, string> = {
-  user: "User",
-  ip: "IP",
-  time: "Time",
-  desync: "Desync",
-  syncing: "Syncing",
-  timeDesync: "Clock offset",
-  latency: "Latency",
-  buffered: "Buffer",
-  bandwidth: "Bandwidth",
-  totalBytes: "Downloaded",
-  loadTime: "Load time",
-  source: "Server",
-  strategy: "Quality",
-  volume: "Volume",
-  amplitude: "Amp",
-  audioTrack: "Audio",
-  subtitleTrack: "Subtitles",
-  paused: "Paused",
-  fullscreen: "Fullscreen",
+const num = (row: Row, k: string) => (typeof row[k] === "number" ? (row[k] as number) : undefined);
+const fmt = (row: Row, k: string) => {
+  const v = num(row, k);
+  return v === undefined ? DASH : formatNumber(k, v);
+};
+const text = (v: Value) => {
+  if (Array.isArray(v)) return v.join(", ");
+  if (v === null || v === undefined) return "";
+  return String(v).trim();
 };
 
-const Cell = ({ k, value }: { k: string; value: Value }) => {
-  if (typeof value === "boolean") {
-    return (
-      <span
-        title={value ? "yes" : "no"}
-        className={`inline-block size-2 rounded-full ${value ? "bg-emerald-400" : "bg-white/15"}`}
+/** A cell with a main value and a fainter second line. */
+const Stack = ({ main, sub, title }: { main: ReactNode; sub?: ReactNode; title?: string }) => (
+  <div className="flex flex-col leading-tight" title={title}>
+    <span>{main}</span>
+    {sub !== undefined && <span className="text-[10px] text-whiteish/50">{sub}</span>}
+  </div>
+);
+
+const Desync = ({ ms }: { ms: number | undefined }) => {
+  if (ms === undefined || !isValidDesync(ms)) {
+    // Out-of-range readings are broken, not drift: show a dash with the raw value on hover.
+    return <span title={ms === undefined || ms === -1 ? undefined : `${ms.toFixed(0)} ms`}>{DASH}</span>;
+  }
+  return <span className={desyncTone(ms)}>{formatNumber("desync", ms)}</span>;
+};
+
+const StatusIcon = ({ on, label, children }: { on: boolean; label: string; children: ReactNode }) => (
+  <span title={label} aria-label={label} className={on ? "text-white" : "text-white/15"}>
+    {children}
+  </span>
+);
+
+type Column = {
+  label: string;
+  /** The server's keys this column shows, so they aren't repeated as extra columns. */
+  keys: string[];
+  render: (row: Row) => ReactNode;
+};
+
+const COLUMNS: Column[] = [
+  {
+    label: "Status",
+    keys: ["paused", "syncing", "fullscreen"],
+    render: (row) => (
+      <div className="flex items-center gap-1.5 text-sm">
+        <StatusIcon on label={row.paused ? "Paused" : "Playing"}>
+          {row.paused ? <Pause weight="fill" /> : <Play weight="fill" className="text-emerald-400" />}
+        </StatusIcon>
+        <StatusIcon on={!!row.syncing} label={row.syncing ? "Syncing" : "Not syncing"}>
+          <ArrowsClockwise weight="bold" className={row.syncing ? "animate-spin" : ""} />
+        </StatusIcon>
+        <StatusIcon on={!!row.fullscreen} label={row.fullscreen ? "Fullscreen" : "Windowed"}>
+          <CornersOut weight="bold" />
+        </StatusIcon>
+      </div>
+    ),
+  },
+  { label: "Time", keys: ["time"], render: (row) => fmt(row, "time") },
+  {
+    label: "Sync",
+    keys: ["desync", "timeDesync"],
+    render: (row) => (
+      <Stack
+        main={<Desync ms={num(row, "desync")} />}
+        sub={`clock ${fmt(row, "timeDesync")}`}
+        title="Desync from the stream, and this viewer's clock offset from the server"
       />
-    );
-  }
-  if (typeof value === "number") {
-    if (k === "desync") {
-      // Out-of-range readings show as "–"; the raw value stays available on hover.
-      return isValidDesync(value) ? (
-        <span className={desyncTone(value)}>{formatNumber(k, value)}</span>
-      ) : (
-        <span title={value === -1 ? undefined : `${value.toFixed(0)} ms`}>–</span>
+    ),
+  },
+  {
+    label: "Network",
+    keys: ["latency", "bandwidth"],
+    render: (row) => <Stack main={fmt(row, "latency")} sub={fmt(row, "bandwidth")} title="Latency, bandwidth" />,
+  },
+  { label: "Buffer", keys: ["buffered"], render: (row) => fmt(row, "buffered") },
+  {
+    label: "Stream",
+    keys: ["source", "strategy"],
+    render: (row) => <Stack main={fmt(row, "source")} sub={text(row.strategy) || DASH} title="Server, quality" />,
+  },
+  {
+    label: "Audio",
+    keys: ["volume", "amplitude", "audioTrack", "subtitleTrack"],
+    render: (row) => {
+      const amp = num(row, "amplitude");
+      const subs = text(row.subtitleTrack);
+      return (
+        <Stack
+          main={
+            <>
+              {fmt(row, "volume")}
+              {amp !== undefined && amp !== 1 && <span className="text-amber-300"> · {fmt(row, "amplitude")}</span>}
+            </>
+          }
+          sub={`track ${fmt(row, "audioTrack")}${subs ? ` · subs ${subs}` : ""}`}
+          title="Volume and amplification, audio track and subtitles"
+        />
       );
-    }
-    return <span>{formatNumber(k, value)}</span>;
-  }
-  if (Array.isArray(value)) return <>{value.join(", ")}</>;
-  return <>{value || "–"}</>;
+    },
+  },
+  {
+    label: "Data",
+    keys: ["totalBytes", "loadTime"],
+    render: (row) => (
+      <Stack main={fmt(row, "totalBytes")} sub={`load ${fmt(row, "loadTime")}`} title="Downloaded, load time" />
+    ),
+  },
+];
+
+/** Keys shown by the user column or one of the grouped columns. Anything else the server sends gets its own column. */
+const KNOWN = new Set(["user", "ip", ...COLUMNS.flatMap((c) => c.keys)]);
+
+const Cell = ({ value }: { value: Value }) => {
+  if (typeof value === "boolean") return <>{value ? "yes" : "no"}</>;
+  if (typeof value === "number") return <>{value.toFixed(2)}</>;
+  return <>{text(value) || DASH}</>;
 };
 
 const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
@@ -81,25 +154,25 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
     );
   }
 
-  // Known columns first in a sensible order, then anything else the server sends.
-  const keys = Object.keys(rows[0]);
-  const columns = [...Object.keys(LABELS).filter((k) => keys.includes(k)), ...keys.filter((k) => !(k in LABELS))];
+  const extras = Object.keys(rows[0]).filter((k) => !KNOWN.has(k));
 
   return (
     <div className="overflow-auto scrollbar-thin">
       <table className="w-full border-collapse tabular-nums">
-        <thead className="sticky top-0 bg-black/60 backdrop-blur-md">
+        <thead className="sticky top-0 z-10 bg-black/60 backdrop-blur-md">
           <tr>
-            {columns.map((k) => (
-              <th key={k} className={`px-2 py-1.5 text-left whitespace-nowrap ${LABEL}`}>
-                {LABELS[k] ?? k}
+            {["User", ...COLUMNS.map((c) => c.label), ...extras].map((label) => (
+              <th key={label} className={`px-3 py-1.5 text-left whitespace-nowrap ${LABEL}`}>
+                {label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => {
-            const isMe = !!user && row.user === user.name;
+            const name = text(row.user).replace(/^-$/, ""); // the server sends "-" for viewers who aren't signed in
+            const ip = text(row.ip);
+            const isMe = !!user && name === user.name;
             return (
               <tr
                 key={i}
@@ -107,15 +180,28 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
                   isMe ? "bg-white/10 text-white" : "hover:bg-white/5"
                 }`}
               >
-                {columns.map((k) => (
-                  <td key={k} className="px-2 py-1 whitespace-nowrap">
-                    {k === "user" ? (
-                      <div className="max-w-40 truncate font-medium" title={String(row[k] ?? "")}>
-                        <Cell k={k} value={row[k]} />
-                      </div>
-                    ) : (
-                      <Cell k={k} value={row[k]} />
-                    )}
+                <td className="px-3 py-1.5 whitespace-nowrap">
+                  <div className="max-w-44" title={[name, ip].filter(Boolean).join("\n")}>
+                    <Stack
+                      main={
+                        name ? (
+                          <span className="block truncate font-medium">{name}</span>
+                        ) : (
+                          <i className="text-whiteish/50">Guest</i>
+                        )
+                      }
+                      sub={ip ? <span className="block truncate">{ip}</span> : undefined}
+                    />
+                  </div>
+                </td>
+                {COLUMNS.map((c) => (
+                  <td key={c.label} className="px-3 py-1.5 whitespace-nowrap">
+                    {c.render(row)}
+                  </td>
+                ))}
+                {extras.map((k) => (
+                  <td key={k} className="px-3 py-1.5 whitespace-nowrap">
+                    <Cell value={row[k]} />
                   </td>
                 ))}
               </tr>

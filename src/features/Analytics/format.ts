@@ -20,7 +20,8 @@ export const formatNumber = (key: string, v: number): string => {
     case "loadTime":
       return `${v.toFixed(0)} ms`;
     case "timeDesync":
-      return `${(v / 1000).toFixed(2)} s`;
+      // "+ 0" turns a rounded -0.00 into 0.00.
+      return `${(+(v / 1000).toFixed(2) + 0).toFixed(2)} s`;
     case "latency":
       return `${(v * 1000).toFixed(1)} ms`;
     case "buffered":

@@ -21,7 +21,7 @@ const AnalyticsOverlay = () => {
         meta={`${viewers} ${viewers === 1 ? "viewer" : "viewers"}`}
         actions={<AdminButtons />}
         onClose={() => setShow(false)}
-        className="w-[min(96vw,1400px)] max-h-[70vh]"
+        className="w-fit min-w-[min(96vw,720px)] max-w-[96vw] max-h-[70vh]"
       >
         <AnalyticsTable onCount={setViewers} />
       </Panel>

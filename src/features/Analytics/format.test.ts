@@ -46,6 +46,12 @@ describe("desync range", () => {
     expect(formatNumber("desync", v)).toBe("–");
   });
 
+  it("doesn't show a negative zero clock offset", () => {
+    expect(formatNumber("timeDesync", -2)).toBe("0.00 s");
+    expect(formatNumber("timeDesync", -4)).toBe("0.00 s");
+    expect(formatNumber("timeDesync", -8250)).toBe("-8.25 s");
+  });
+
   it("leaves the clock offset alone", () => {
     expect(formatNumber("timeDesync", 120_000)).toBe("120.00 s");
   });
