@@ -11,7 +11,7 @@ const RESET: View = { x: 1, y: 1, tx: 0, ty: 0 };
 /**
  * Numpad-style zoom/stretch of the video. Hold Alt for half-size steps.
  * Negative scales are allowed on purpose: zooming out past zero flips the video.
- * 3 auto-fits: it finds the picture inside any black bars and zooms it to fill the screen.
+ * 7 auto-fits: it finds the picture inside any black bars and zooms it to fill the screen.
  */
 const Zoom = () => {
   const { videoRef } = usePlayer();
@@ -76,11 +76,11 @@ const Zoom = () => {
   useHotkeys({
     "1": (e) => updateZoom(x - step(e), y - step(e)), // zoom out
     "2": (e) => updateZoom(x, y - step(e)), // shrink height
-    "3": () => void autoFit(), // fit the picture inside any black bars to the screen
+    "3": () => updateZoom(1.3, 1.3), // 21:9 zoom
     "4": (e) => updateZoom(x - step(e), y), // shrink width
     "5": () => apply(RESET), // reset
     "6": (e) => updateZoom(x + step(e), y), // stretch width
-    "7": () => updateZoom(1.3, 1.3), // 21:9 zoom
+    "7": () => void autoFit(), // fit the picture inside any black bars to the screen
     "8": (e) => updateZoom(x, y + step(e)), // stretch height
     "9": (e) => updateZoom(x + step(e), y + step(e)), // zoom in
   });

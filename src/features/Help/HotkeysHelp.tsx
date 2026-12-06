@@ -35,7 +35,7 @@ const Kbd = ({ children }: { children: ReactNode }) => (
 type PadKey = { key: string; icon?: Icon; label?: string };
 
 const PAD: PadKey[] = [
-  { key: "7", icon: FrameCorners, label: "21:9 zoom" },
+  { key: "7", icon: Crop, label: "Auto fit" },
   { key: "8", icon: ArrowsOutLineVertical, label: "Taller" },
   { key: "9", icon: ArrowsOut, label: "Zoom in" },
   { key: "4", icon: ArrowsInLineHorizontal, label: "Narrower" },
@@ -43,7 +43,7 @@ const PAD: PadKey[] = [
   { key: "6", icon: ArrowsOutLineHorizontal, label: "Wider" },
   { key: "1", icon: ArrowsIn, label: "Zoom out" },
   { key: "2", icon: ArrowsInLineVertical, label: "Shorter" },
-  { key: "3", icon: Crop, label: "Auto fit" },
+  { key: "3", icon: FrameCorners, label: "21:9 zoom" },
 ];
 
 const PadButton = ({ pad, className = "" }: { pad: PadKey; className?: string }) => {
