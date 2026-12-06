@@ -7,6 +7,12 @@ export const SLIDE_MS = 12_000;
 export const backdropUrl = (movie: Movie) =>
   tmdbImage(movie.images.find((image) => image.coverType === "fanart")?.remoteUrl, "w1280");
 
+/** The poster, big enough to fill a phone held upright, where a wide backdrop would be cropped to a sliver. */
+export const portraitBackdropUrl = (movie: Movie) => tmdbImage(movie.remotePoster, "w780");
+
+/** Matches screens taller than wide: those get the poster as the background. */
+export const PORTRAIT = "(orientation: portrait)";
+
 /** 139 → "2h 19m", 45 → "45m"; nothing for an unknown runtime. */
 export const formatRuntime = (minutes: number | undefined) => {
   if (!minutes || minutes <= 0) return undefined;

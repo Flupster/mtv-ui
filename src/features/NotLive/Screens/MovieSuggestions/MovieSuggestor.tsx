@@ -4,11 +4,24 @@ import { BUTTON, BUTTON_PRIMARY, LABEL } from "@/components/ui/styles";
 import { logger } from "@/lib/log";
 import TmdbPoster from "./TmdbPoster";
 import { tmdbImage } from "./tmdbImage";
-import { SLIDE_MS, backdropUrl, formatRuntime, preload, reason, scores, shuffledOrder } from "./suggestions";
+import {
+  PORTRAIT,
+  SLIDE_MS,
+  backdropUrl,
+  formatRuntime,
+  portraitBackdropUrl,
+  preload,
+  reason,
+  scores,
+  shuffledOrder,
+} from "./suggestions";
 
 const log = logger("suggestions");
 
 const UP_NEXT = 5;
+
+/** How far a finger has to travel sideways to count as a swipe to the next or previous film. */
+const SWIPE_PX = 50;
 
 /** Film grain over the backdrop, so the dark gradients don't band. */
 const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
@@ -50,6 +63,7 @@ function MovieSuggestor() {
   const [hidden, setHidden] = useState(document.hidden);
   // Bumped by every navigation, so only the newest one lands if several are still loading.
   const request = useRef(0);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     void fetchSuggestions().then((list) => {
@@ -76,7 +90,8 @@ function MovieSuggestor() {
       const next = (target + order.length) % order.length;
       const movie = at(next);
       const token = ++request.current;
-      await Promise.all([preload(backdropUrl(movie)), preload(tmdbImage(movie.remotePoster, "w500"))]);
+      const background = matchMedia(PORTRAIT).matches ? portraitBackdropUrl(movie) : backdropUrl(movie);
+      await Promise.all([preload(background), preload(tmdbImage(movie.remotePoster, "w500"))]);
       if (token !== request.current) return;
       log.debug("Next suggestion", movie.title);
       setPos(next);
@@ -86,7 +101,7 @@ function MovieSuggestor() {
   );
 
   const movie = order.length ? at(pos) : undefined;
-  if (!movie) return <div className="h-screen w-screen bg-black" />;
+  if (!movie) return <div className="h-dvh w-screen bg-black" />;
 
   const paused = hovering || hidden;
   const runtime = formatRuntime(movie.runtime);
@@ -94,27 +109,54 @@ function MovieSuggestor() {
   const upNext = Array.from({ length: Math.min(UP_NEXT, order.length - 1) }, (_, i) => pos + 1 + i);
   const hold = { onMouseEnter: () => setHovering(true), onMouseLeave: () => setHovering(false) };
 
+  // Swipe sideways for the next or previous film; mostly-vertical drags are left alone.
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(t.clientY - start.y) * 1.5) return;
+    void go(pos + (dx < 0 ? 1 : -1));
+  };
+
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-black text-white">
-      {/* Backdrop: fills the screen, drifting slowly, crossfading into the next */}
-      {layers.map(({ movie: layer, id }) => (
-        <div key={id} className="absolute inset-0 animate-fade-in">
-          {backdropUrl(layer) ? (
-            <img
-              src={backdropUrl(layer)}
-              alt=""
-              className="h-full w-full object-cover motion-safe:animate-kenburns"
-              style={{ animationPlayState: paused ? "paused" : "running" }}
-            />
-          ) : (
-            <div className="h-full w-full bg-blueish" />
-          )}
-        </div>
-      ))}
+    <div
+      className="relative h-dvh w-screen overflow-hidden bg-black text-white"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Backdrop: fills the screen, drifting slowly, crossfading into the next.
+          The wide backdrop on wide screens; the poster on upright ones (phones), where the backdrop would be a sliver. */}
+      {layers.map(({ movie: layer, id }) => {
+        const wide = backdropUrl(layer);
+        const tall = portraitBackdropUrl(layer);
+        return (
+          <div key={id} className="absolute inset-0 animate-fade-in">
+            {wide || tall ? (
+              <picture>
+                {tall && <source media={PORTRAIT} srcSet={tall} />}
+                <img
+                  src={wide ?? tall}
+                  alt=""
+                  className="h-full w-full object-cover portrait:object-top motion-safe:animate-kenburns"
+                  style={{ animationPlayState: paused ? "paused" : "running" }}
+                />
+              </picture>
+            ) : (
+              <div className="h-full w-full bg-blueish" />
+            )}
+          </div>
+        );
+      })}
 
       {/* Shade the left and bottom for the text, keep the right side of the picture bright */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/0" />
-      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black via-black/60 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/0 portrait:hidden" />
+      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black via-black/60 to-transparent portrait:h-[65%] portrait:via-black/90" />
       <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay"
@@ -131,6 +173,15 @@ function MovieSuggestor() {
           )}
           <span>
             {String(pos + 1).padStart(2, "0")} / {String(order.length).padStart(2, "0")}
+          </span>
+          {/* Where the up next queue doesn't fit (phones, small windows), step through from here */}
+          <span className="ml-1 flex gap-1.5 lg:hidden">
+            <button className={`${BUTTON} backdrop-blur-md`} onClick={() => void go(pos - 1)} aria-label="Previous">
+              <CaretLeft weight="bold" />
+            </button>
+            <button className={`${BUTTON} backdrop-blur-md`} onClick={() => void go(pos + 1)} aria-label="Next">
+              <CaretRight weight="bold" />
+            </button>
           </span>
         </div>
       </div>
@@ -182,13 +233,20 @@ function MovieSuggestor() {
                 <span>{movie.genres.slice(0, 3).join(" / ")}</span>
               </>
             )}
-            {movieScores.map((score) => (
-              <span key={score.label} className="flex items-baseline gap-1">
-                <Dot />
-                <span className="text-[10px] uppercase tracking-wider text-whiteish/60">{score.label}</span>
-                <span className="text-white">{score.value}</span>
+            {/* On phones the scores get a line of their own, so a wrap never starts a line with a dot */}
+            {movieScores.length > 0 && (
+              <span className="flex items-baseline gap-x-2.5 max-sm:basis-full">
+                {movieScores.map((score, i) => (
+                  <span key={score.label} className="flex items-baseline gap-1">
+                    <span className={i === 0 ? "max-sm:hidden" : undefined}>
+                      <Dot />
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-whiteish/60">{score.label}</span>
+                    <span className="text-white">{score.value}</span>
+                  </span>
+                ))}
               </span>
-            ))}
+            )}
           </Rise>
 
           {movie.overview && (

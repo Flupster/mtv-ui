@@ -28,7 +28,7 @@ const NotLiveDisplay = () => {
 
   return (
     <div
-      className="absolute top-0 left-0 w-screen h-screen z-40 transition-opacity select-none"
+      className="absolute top-0 left-0 w-screen h-dvh z-40 transition-opacity select-none"
       style={{ opacity: live ? 0 : 1, transitionDuration: `${FADE_MS}ms` }}
     >
       <MovieSuggestor />
