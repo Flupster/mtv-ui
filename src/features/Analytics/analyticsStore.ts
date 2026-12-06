@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { formatVersion } from "@/config/version";
 
 type AnalyticsStore = AnalyticsData & {
   updateAnalyticsStore: <K extends keyof AnalyticsData>(key: K, value: AnalyticsData[K]) => void;
@@ -23,6 +24,7 @@ export const useAnalyticsStore = create<AnalyticsStore>((set) => ({
   timeDesync: -1,
   bandwidth: -1,
   totalBytes: 0,
+  version: formatVersion(),
   updateAnalyticsStore: (key, value) => set(() => ({ [key]: value })),
 }));
 

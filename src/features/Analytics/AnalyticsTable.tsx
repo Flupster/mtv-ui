@@ -3,7 +3,7 @@ import { socket } from "@/lib/socket";
 import useAuthStore from "@/features/Auth/authStore";
 import { ArrowsClockwise, CornersOut, Pause, Play, Spinner } from "@phosphor-icons/react";
 import { LABEL } from "@/components/ui/styles";
-import { desyncTone, formatNumber, isValidDesync } from "./format";
+import { compareVersions, desyncTone, formatNumber, isValidDesync, splitVersion } from "./format";
 
 type Value = string | number | boolean | string[] | null | undefined;
 type Row = Record<string, Value>;
@@ -48,7 +48,7 @@ type Column = {
   label: string;
   /** The server's keys this column shows, so they aren't repeated as extra columns. */
   keys: string[];
-  render: (row: Row) => ReactNode;
+  render: (row: Row, ctx: { newest: string }) => ReactNode;
 };
 
 const COLUMNS: Column[] = [
@@ -119,6 +119,22 @@ const COLUMNS: Column[] = [
       <Stack main={fmt(row, "totalBytes")} sub={`load ${fmt(row, "loadTime")}`} title="Downloaded, load time" />
     ),
   },
+  {
+    label: "Version",
+    keys: ["version"],
+    render: (row, { newest }) => {
+      const { name, commit } = splitVersion(text(row.version));
+      if (!name) return <span title="This viewer's app is too old to report its version">{DASH}</span>;
+      const behind = compareVersions(name, newest) < 0;
+      return (
+        <Stack
+          main={<span className={behind ? "text-amber-300" : ""}>{name}</span>}
+          sub={commit || undefined}
+          title={behind ? `Behind ${newest}: they need to reload` : text(row.version)}
+        />
+      );
+    },
+  },
 ];
 
 /** Keys shown by the user column or one of the grouped columns. Anything else the server sends gets its own column. */
@@ -155,6 +171,9 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
   }
 
   const extras = Object.keys(rows[0]).filter((k) => !KNOWN.has(k));
+  const newest = rows
+    .map((r) => splitVersion(text(r.version)).name)
+    .reduce((a, b) => (compareVersions(b, a) > 0 ? b : a), "");
 
   return (
     <div className="overflow-auto scrollbar-thin">
@@ -196,7 +215,7 @@ const AnalyticsTable = ({ onCount }: { onCount?: (count: number) => void }) => {
                 </td>
                 {COLUMNS.map((c) => (
                   <td key={c.label} className="px-3 py-1.5 whitespace-nowrap">
-                    {c.render(row)}
+                    {c.render(row, { newest })}
                   </td>
                 ))}
                 {extras.map((k) => (

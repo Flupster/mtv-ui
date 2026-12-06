@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { desyncTone, formatNumber, isValidDesync } from "./format";
+import { compareVersions, desyncTone, formatNumber, isValidDesync, splitVersion } from "./format";
 import { servers } from "@/config/servers";
 
 describe("formatNumber", () => {
@@ -65,5 +65,26 @@ describe("desyncTone", () => {
     expect(desyncTone(-999)).toBe("text-amber-300");
     expect(desyncTone(1000)).toBe("text-red-400");
     expect(desyncTone(-5000)).toBe("text-red-400");
+  });
+});
+
+describe("versions", () => {
+  it("splits a reported version into name and commit", () => {
+    expect(splitVersion("v1.2.0-dev · d03e6f9*")).toEqual({ name: "v1.2.0-dev", commit: "d03e6f9*" });
+    expect(splitVersion("v1.2.0")).toEqual({ name: "v1.2.0", commit: "" });
+    expect(splitVersion("")).toEqual({ name: "", commit: "" });
+  });
+
+  it("compares by number, not as text", () => {
+    expect(compareVersions("v1.10.0", "v1.9.0")).toBeGreaterThan(0);
+    expect(compareVersions("v1.1.0", "v1.1.1")).toBeLessThan(0);
+    expect(compareVersions("v2.0.0", "v1.99.99")).toBeGreaterThan(0);
+    expect(compareVersions("v1.1.0-dev", "v1.1.0")).toBe(0);
+  });
+
+  it("sorts missing or odd versions before real ones", () => {
+    expect(compareVersions("", "v1.0.0")).toBeLessThan(0);
+    expect(compareVersions("v1.0.0", "")).toBeGreaterThan(0);
+    expect(compareVersions("", "")).toBe(0);
   });
 });

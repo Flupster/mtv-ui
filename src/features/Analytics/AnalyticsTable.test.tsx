@@ -28,6 +28,7 @@ const viewer = {
   timeDesync: 70,
   bandwidth: 137500,
   totalBytes: 16_934_000_000,
+  version: "v1.1.0 · 42c3f49",
 };
 
 const serve = (rows: object[]) =>
@@ -47,7 +48,18 @@ describe("AnalyticsTable", () => {
     serve([viewer]);
     render(<AnalyticsTable />);
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
-    expect(headers).toEqual(["User", "Status", "Time", "Sync", "Network", "Buffer", "Stream", "Audio", "Data"]);
+    expect(headers).toEqual([
+      "User",
+      "Status",
+      "Time",
+      "Sync",
+      "Network",
+      "Buffer",
+      "Stream",
+      "Audio",
+      "Data",
+      "Version",
+    ]);
 
     const row = within(rowFor("Ominae"));
     expect(row.getByText("01:48:46")).toBeInTheDocument();
@@ -95,6 +107,20 @@ describe("AnalyticsTable", () => {
     render(<AnalyticsTable />);
     expect(screen.getByRole("columnheader", { name: "region" })).toBeInTheDocument();
     expect(within(rowFor("Ominae")).getByText("EU")).toBeInTheDocument();
+  });
+
+  it("shows the version, and flags viewers behind the newest one", () => {
+    serve([
+      { ...viewer, version: "v1.2.0 · abc1234" },
+      { ...viewer, user: "Stale", version: "v1.1.0 · 42c3f49" },
+      { ...viewer, user: "Old", version: undefined },
+    ]);
+    render(<AnalyticsTable />);
+    const current = within(rowFor("Ominae"));
+    expect(current.getByText("v1.2.0")).not.toHaveClass("text-amber-300");
+    expect(current.getByText("abc1234")).toBeInTheDocument();
+    expect(within(rowFor("Stale")).getByText("v1.1.0")).toHaveClass("text-amber-300");
+    expect(within(rowFor("Old")).getByTitle(/too old to report/)).toHaveTextContent("–");
   });
 
   it("highlights your own row", () => {

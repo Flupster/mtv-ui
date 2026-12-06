@@ -49,6 +49,8 @@ type AnalyticsData = {
   timeDesync: number;
   bandwidth: number;
   totalBytes: number;
+  /** The app build, as formatVersion() shows it, e.g. "v1.2.0 · d03e6f9". */
+  version: string;
 };
 
 /** A row of the analytics table: a client's report, plus what the server adds. */

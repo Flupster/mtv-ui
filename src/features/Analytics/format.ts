@@ -50,3 +50,23 @@ export const desyncTone = (ms: number) => {
   if (abs < 1000) return "text-amber-300";
   return "text-red-400";
 };
+
+/** Splits a reported version like "v1.2.0-dev · d03e6f9*" into its name and commit. */
+export const splitVersion = (version: string) => {
+  const [name = "", commit = ""] = version.split(" · ");
+  return { name: name.trim(), commit: commit.trim() };
+};
+
+/** The [major, minor, patch] of a version name like "v1.2.0-dev", or null if it isn't one. */
+const semver = (name: string) => {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)/.exec(name);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+};
+
+/** Compares two version names by their numbers; names that aren't versions sort first. */
+export const compareVersions = (a: string, b: string) => {
+  const x = semver(a);
+  const y = semver(b);
+  if (!x || !y) return (x ? 1 : 0) - (y ? 1 : 0);
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
