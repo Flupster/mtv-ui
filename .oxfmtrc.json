@@ -4,5 +4,5 @@
   "printWidth": 120,
   "useTabs": false,
   "sortPackageJson": false,
-  "ignorePatterns": ["dist", "node_modules", "bun.lock", "public"]
+  "ignorePatterns": ["dist", "node_modules", "bun.lock", "public", "CHANGELOG.md"]
 }
