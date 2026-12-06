@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { toast } from "react-toastify";
+import { toast, type Id } from "react-toastify";
 import { usePlayer } from "./usePlayer";
 import { detectContentBox, fitTransform } from "./letterbox";
 import useHotkeys from "@/hooks/useHotkeys";
@@ -16,9 +16,10 @@ const RESET: View = { x: 1, y: 1, tx: 0, ty: 0 };
 const Zoom = () => {
   const { videoRef } = usePlayer();
   const [view, setView] = useState<View>(RESET);
-  const detecting = useRef(false);
+  // Bumped by every zoom change, so a newer key press cancels an auto fit that's still refining.
+  const run = useRef(0);
 
-  const apply = (next: View) => {
+  const show = (next: View) => {
     if (Math.abs(next.x) > 3 || Math.abs(next.y) > 3) {
       console.warn("Zoom limit reached");
       return;
@@ -31,27 +32,41 @@ const Zoom = () => {
     }
   };
 
+  const apply = (next: View) => {
+    run.current++;
+    show(next);
+  };
+
   const updateZoom = (x: number, y: number) => apply({ ...view, x, y });
 
+  /**
+   * Fits from the first frame straight away, then keeps sampling for a few seconds. Later frames can only
+   * reveal more picture, so any correction eases the zoom back out.
+   */
   const autoFit = async () => {
     const video = videoRef.current;
-    if (!video || detecting.current) return;
+    if (!video) return;
 
-    detecting.current = true;
+    const current = ++run.current;
+    const stale = () => run.current !== current;
+    let toastId: Id | undefined;
+
     try {
-      const box = await detectContentBox(video);
-      if (!box) {
-        toast.warn("Couldn't detect the picture edges");
-        return;
-      }
-      const fit = fitTransform(box, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight);
-      apply({ x: fit.scale, y: fit.scale, tx: fit.tx, ty: fit.ty });
-      toast.info(`Auto fit: ${fit.ratio.toFixed(2)}:1`, { autoClose: 2000 });
+      const box = await detectContentBox(
+        video,
+        (box) => {
+          const fit = fitTransform(box, video.videoWidth, video.videoHeight, video.clientWidth, video.clientHeight);
+          show({ x: fit.scale, y: fit.scale, tx: fit.tx, ty: fit.ty });
+          const message = `Auto fit: ${fit.ratio.toFixed(2)}:1`;
+          if (toastId === undefined) toastId = toast.info(message, { autoClose: 3000 });
+          else toast.update(toastId, { render: message });
+        },
+        stale,
+      );
+      if (!box && !stale()) toast.warn("Couldn't detect the picture edges");
     } catch (e) {
       console.error("Auto fit failed", e);
       toast.error("Auto fit failed");
-    } finally {
-      detecting.current = false;
     }
   };
 

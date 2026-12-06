@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { findContentBox, fitTransform, mergeBoxes, type Box } from "./letterbox";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { detectContentBox, findContentBox, fitTransform, mergeBoxes, type Box } from "./letterbox";
 
 /** An RGBA frame filled with near-black (16), with the given box painted mid-grey. */
 const frame = (width: number, height: number, box?: Box, fill = 128) => {
@@ -116,5 +116,63 @@ describe("fitTransform", () => {
     const { scale, tx, ty } = fitTransform(box, 1920, 1080, 960, 540);
     expect(tx).toBeCloseTo(-100 * 0.5 * scale, 1);
     expect(ty).toBe(0);
+  });
+});
+
+describe("detectContentBox", () => {
+  const W = 64;
+  const H = 36;
+
+  /** A playing video whose canvas reads return the given frames in order (the last one repeats). */
+  const setup = (frames: Uint8ClampedArray[]) => {
+    let n = 0;
+    const ctx = {
+      drawImage: vi.fn(),
+      getImageData: () => ({ data: frames[Math.min(n++, frames.length - 1)] }),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as never);
+    return { readyState: 4, videoWidth: W, videoHeight: H } as HTMLVideoElement;
+  };
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("reports the first frame's box immediately, then only when a later frame shows more picture", async () => {
+    const dark = frame(W, H, { left: 20, top: 8, right: 44, bottom: 28 });
+    const full = frame(W, H, { left: 0, top: 4, right: 64, bottom: 32 });
+    const onBox = vi.fn();
+
+    const done = detectContentBox(setup([dark, dark, full, dark]), onBox);
+    expect(onBox).toHaveBeenCalledTimes(1);
+    expect(onBox).toHaveBeenLastCalledWith({ left: 20, top: 8, right: 44, bottom: 28 });
+
+    await vi.runAllTimersAsync();
+    expect(await done).toEqual({ left: 0, top: 4, right: 64, bottom: 32 });
+    expect(onBox).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops sampling once cancelled", async () => {
+    const video = setup([frame(W, H, { left: 20, top: 8, right: 44, bottom: 28 })]);
+    let stop = false;
+    const done = detectContentBox(
+      video,
+      () => {},
+      () => stop,
+    );
+    stop = true;
+    await vi.runAllTimersAsync();
+    await done;
+    expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(HTMLCanvasElement.prototype.getContext).mock.results[0].value.drawImage).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns null without sampling when the video isn't playing yet", async () => {
+    const onBox = vi.fn();
+    const video = { readyState: 0, videoWidth: 0, videoHeight: 0 } as HTMLVideoElement;
+    expect(await detectContentBox(video, onBox)).toBeNull();
+    expect(onBox).not.toHaveBeenCalled();
   });
 });

@@ -102,10 +102,16 @@ const MAX_WIDTH = 640;
 let canvas: HTMLCanvasElement | undefined;
 
 /**
- * Samples a few frames of the playing video and returns the picture box in video pixels,
- * or null if the video isn't playing or no edges could be found.
+ * Samples a few frames of the playing video, calling onBox with the picture box (in video pixels)
+ * straight away and again whenever a later frame shows more of the picture.
+ * Stops early if shouldStop returns true. Returns the final box, or null if the video isn't playing
+ * or no edges could be found.
  */
-export const detectContentBox = async (video: HTMLVideoElement): Promise<Box | null> => {
+export const detectContentBox = async (
+  video: HTMLVideoElement,
+  onBox: (box: Box) => void,
+  shouldStop: () => boolean = () => false,
+): Promise<Box | null> => {
   if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null;
 
   const factor = Math.min(1, MAX_WIDTH / video.videoWidth);
@@ -118,20 +124,28 @@ export const detectContentBox = async (video: HTMLVideoElement): Promise<Box | n
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return null;
 
-  const boxes: (Box | null)[] = [];
+  let box: Box | null = null;
   for (let i = 0; i < SAMPLES; i++) {
     if (i > 0) await new Promise((resolve) => setTimeout(resolve, SAMPLE_GAP_MS));
+    if (shouldStop()) break;
+
     ctx.drawImage(video, 0, 0, width, height);
-    boxes.push(findContentBox(ctx.getImageData(0, 0, width, height).data, width, height));
+    const merged = mergeBoxes([box, findContentBox(ctx.getImageData(0, 0, width, height).data, width, height)]);
+    if (merged && !sameBox(merged, box)) {
+      box = merged;
+      onBox(toVideoPixels(box, factor));
+    }
   }
 
-  const box = mergeBoxes(boxes);
-  if (!box) return null;
-  // Back to video pixels.
-  return {
-    left: box.left / factor,
-    top: box.top / factor,
-    right: box.right / factor,
-    bottom: box.bottom / factor,
-  };
+  return box && toVideoPixels(box, factor);
 };
+
+const sameBox = (a: Box, b: Box | null) =>
+  !!b && a.left === b.left && a.top === b.top && a.right === b.right && a.bottom === b.bottom;
+
+const toVideoPixels = (box: Box, factor: number): Box => ({
+  left: box.left / factor,
+  top: box.top / factor,
+  right: box.right / factor,
+  bottom: box.bottom / factor,
+});
