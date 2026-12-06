@@ -136,7 +136,10 @@ function MovieSuggestor() {
         const wide = backdropUrl(layer);
         const tall = portraitBackdropUrl(layer);
         return (
-          <div key={id} className="absolute inset-0 animate-fade-in">
+          <div
+            key={id}
+            className="absolute inset-0 animate-fade-in portrait:bottom-auto portrait:aspect-[2/3] portrait:overflow-hidden"
+          >
             {wide || tall ? (
               <picture>
                 {tall && <source media={PORTRAIT} srcSet={tall} />}
@@ -150,13 +153,15 @@ function MovieSuggestor() {
             ) : (
               <div className="h-full w-full bg-blueish" />
             )}
+            {/* Upright, the poster stops short of the bottom: fade its lower edge into the black under it */}
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black to-transparent landscape:hidden" />
           </div>
         );
       })}
 
       {/* Shade the left and bottom for the text, keep the right side of the picture bright */}
       <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/0 portrait:hidden" />
-      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black via-black/60 to-transparent portrait:h-[65%] portrait:via-black/90" />
+      <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black via-black/60 to-transparent portrait:h-1/2 portrait:via-black/80" />
       <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/70 to-transparent" />
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.07] mix-blend-overlay"
@@ -189,7 +194,7 @@ function MovieSuggestor() {
       {/* The film */}
       <div
         key={movie.tmdbId}
-        className="absolute bottom-0 left-0 flex max-w-[min(100%,1100px)] items-end gap-[clamp(1.25rem,3vw,3rem)] px-[clamp(1.25rem,4vw,4rem)] pb-[clamp(2.5rem,9vh,6rem)]"
+        className="absolute bottom-0 left-0 flex max-w-[min(100%,1100px)] items-end gap-[clamp(1.25rem,3vw,3rem)] px-[clamp(1.25rem,4vw,4rem)] pb-[clamp(2.5rem,9vh,6rem)] portrait:pb-8"
         {...hold}
       >
         <Rise step={0} className="hidden shrink-0 sm:block">
