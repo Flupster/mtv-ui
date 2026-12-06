@@ -52,7 +52,7 @@ const ControlBar = () => {
       <MediaTitle />
       <div
         inert={!visible}
-        className="w-full gap-4 [text-shadow:_0_1px_0_rgb(0_0_0_/_50%)] bg-linear-to-t from-black/60 to-transparent text-whiteish text-2xl px-4 h-10 select-none flex items-center transition-opacity duration-1000"
+        className="w-full gap-4 [text-shadow:_0_1px_0_rgb(0_0_0_/_50%)] bg-linear-to-t from-black/60 to-transparent text-whiteish text-2xl px-3 sm:px-4 max-sm:gap-x-3 max-sm:pb-1 min-h-10 select-none flex flex-wrap sm:flex-nowrap items-center transition-opacity duration-1000"
         style={{ opacity: visible ? 1 : 0 }}
         onPointerEnter={(e) => e.pointerType === "mouse" && setControlBarHovering(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setControlBarHovering(false)}

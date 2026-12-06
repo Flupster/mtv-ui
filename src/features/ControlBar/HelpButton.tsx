@@ -9,7 +9,12 @@ const HelpButton = () => {
   if (!showHelpButton) return null;
 
   return (
-    <BarButton aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={toggleHelp}>
+    <BarButton
+      className="pointer-coarse:hidden"
+      aria-label="Keyboard shortcuts"
+      title="Keyboard shortcuts (?)"
+      onClick={toggleHelp}
+    >
       <Question weight="fill" />
     </BarButton>
   );

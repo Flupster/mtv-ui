@@ -22,7 +22,7 @@ export const PlayerProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <PlayerContext.Provider value={{ player, videoRef, live, setLive }}>
-      <div className={`w-screen h-screen ${showControlBar ? "cursor-auto" : "cursor-none"}`}>
+      <div className={`w-screen h-dvh ${showControlBar ? "cursor-auto" : "cursor-none"}`}>
         <video
           ref={videoRef}
           className="w-full h-full object-contain transition-transform duration-250 ease-in-out"

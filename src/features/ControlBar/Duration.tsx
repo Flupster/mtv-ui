@@ -26,14 +26,15 @@ const DurationSpans = ({ time, duration, showRemaining, className }: DurationPro
   if (showRemaining) {
     return (
       <div className={className}>
-        {secondsToTime(time)} - {secondsToTime(duration - time)}
+        <span className="max-sm:hidden">{secondsToTime(time)} </span>- {secondsToTime(duration - time)}
       </div>
     );
   }
 
   return (
     <div className={className}>
-      {secondsToTime(time)} / {secondsToTime(duration)}
+      {secondsToTime(time)}
+      <span className="max-sm:hidden"> / {secondsToTime(duration)}</span>
     </div>
   );
 };
@@ -78,7 +79,7 @@ const Duration = () => {
 
   return (
     <div
-      className="flex pr-2 justify-center text-sm font-semibold text-nowrap cursor-pointer select-none font-sharetechmono"
+      className="flex pr-2 max-sm:mr-auto justify-center text-sm font-semibold text-nowrap cursor-pointer select-none font-sharetechmono"
       onClick={() => setShowRemaining((prev) => !prev)}
     >
       <DurationSpans

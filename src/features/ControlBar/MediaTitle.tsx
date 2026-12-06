@@ -231,7 +231,7 @@ const MediaTitle = () => {
     >
       <div className="flex flex-col gap-1 text-whiteish font-square text-sm max-w-full pl-5">
         {meta.meta?.poster_path && (
-          <div className="relative self-start w-[154px] h-[231px] opacity-50 hover:opacity-100 transition-opacity duration-700 rounded-md overflow-hidden">
+          <div className="relative self-start w-[154px] h-[231px] max-sm:hidden [@media(max-height:500px)]:hidden opacity-50 hover:opacity-100 transition-opacity duration-700 rounded-md overflow-hidden">
             <div className="absolute inset-0 rounded-md bg-black/50 backdrop-blur-md z-100" />
 
             <img
