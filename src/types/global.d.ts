@@ -1,3 +1,8 @@
+/** Injected at build time by vite.config.ts; read them through src/config/version.ts. */
+declare const __APP_VERSION__: string;
+declare const __GIT_COMMIT__: string;
+declare const __GIT_DIRTY__: boolean;
+
 type Subtitle = {
   src: string;
   lang: string;

@@ -20,6 +20,7 @@ import { setHelpOpen, toggleHelp, useHelpStore } from "./helpStore";
 import Switch from "@/components/ui/Switch";
 import Panel from "@/components/ui/Panel";
 import { LABEL } from "@/components/ui/styles";
+import { formatVersion } from "@/config/version";
 
 const Kbd = ({ children }: { children: ReactNode }) => (
   <kbd className="inline-flex min-w-6 items-center justify-center px-1.5 py-0.5 rounded-md border border-white/20 border-b-2 bg-white/10 font-sharetechmono text-[11px] text-white">
@@ -189,7 +190,12 @@ const HotkeysHelp = () => {
 
   return (
     <Overlay>
-      <Panel title="Keyboard shortcuts" onClose={() => setHelpOpen(false)} className="w-[min(96vw,760px)] max-h-[85vh]">
+      <Panel
+        title="MTV"
+        meta={formatVersion()}
+        onClose={() => setHelpOpen(false)}
+        className="w-[min(96vw,760px)] max-h-[85vh]"
+      >
         <div className="flex flex-wrap gap-x-10 gap-y-6 p-4 overflow-y-auto scrollbar-thin">
           <Numpad />
           <div className="flex flex-1 min-w-64 flex-col gap-5">

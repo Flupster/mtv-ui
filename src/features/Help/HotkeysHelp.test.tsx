@@ -5,8 +5,9 @@ import useAuthStore from "@/features/Auth/authStore";
 import usePlayerStore from "@/features/Player/playerStore";
 import { useHelpStore } from "./helpStore";
 import HotkeysHelp from "./HotkeysHelp";
+import { formatVersion } from "@/config/version";
 
-const dialog = () => screen.queryByText("Keyboard shortcuts");
+const dialog = () => screen.queryByText("MTV");
 
 beforeEach(() => {
   useHelpStore.setState({ open: false });
@@ -22,6 +23,12 @@ describe("HotkeysHelp", () => {
     expect(dialog()).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(dialog()).toBeNull();
+  });
+
+  it("shows the running version in its title", () => {
+    useHelpStore.setState({ open: true });
+    render(<HotkeysHelp />);
+    expect(screen.getByText(formatVersion())).toBeInTheDocument();
   });
 
   it("closes with its close button", async () => {
