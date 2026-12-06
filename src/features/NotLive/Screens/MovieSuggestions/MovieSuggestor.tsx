@@ -228,12 +228,14 @@ function MovieSuggestor() {
               </>
             )}
             {movie.genres.length > 0 && (
-              <>
-                <Dot />
+              <span className="flex items-baseline gap-x-2.5 max-sm:basis-full">
+                <span className="max-sm:hidden">
+                  <Dot />
+                </span>
                 <span>{movie.genres.slice(0, 3).join(" / ")}</span>
-              </>
+              </span>
             )}
-            {/* On phones the scores get a line of their own, so a wrap never starts a line with a dot */}
+            {/* On phones the genres and scores get a line each, so no line starts or ends on a dot */}
             {movieScores.length > 0 && (
               <span className="flex items-baseline gap-x-2.5 max-sm:basis-full">
                 {movieScores.map((score, i) => (
