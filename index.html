@@ -1,0 +1,81 @@
+<!doctype html>
+<html class="dark" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Minusten.TV" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="MTV" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>Minusten.TV</title>
+  </head>
+  <body>
+    <noscript>
+      <style>
+        @keyframes flash {
+          0%,
+          100% {
+            background-color: #ff0000;
+          }
+          25% {
+            background-color: #ffff00;
+          }
+          50% {
+            background-color: #00ff00;
+          }
+          75% {
+            background-color: #00ffff;
+          }
+        }
+
+        @keyframes pulse {
+          0%,
+          100% {
+            transform: scale(0.5);
+          }
+          50% {
+            transform: scale(2.5);
+          }
+        }
+      </style>
+      <div
+        style="
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          animation: flash 0.25s infinite;
+          z-index: 9999;
+          overflow: hidden;
+          text-align: center;
+        "
+      >
+        <div
+          style="
+            font-size: 3vw;
+            color: #ffffff;
+            margin: 20px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            animation: pulse 0.25s infinite;
+            max-width: 80%;
+          "
+        >
+          <p style="margin: 10px 0; font-weight: bold">MAYBE...</p>
+          <p style="margin: 10px 0; font-weight: bold">TURN ON JS???</p>
+        </div>
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
