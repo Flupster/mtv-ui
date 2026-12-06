@@ -16,6 +16,7 @@ const SCOPES = {
   player: ["Player", "#60a5fa"],
   sync: ["Sync", "#34d399"],
   audio: ["Audio", "#fbbf24"],
+  auth: ["Auth", "#818cf8"],
   analytics: ["Analytics", "#a78bfa"],
   media: ["Media", "#f472b6"],
   subtitles: ["Subtitles", "#22d3ee"],

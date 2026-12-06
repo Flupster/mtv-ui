@@ -3,6 +3,9 @@ import { socket } from "@/lib/socket";
 import useAuthStore from "@/features/Auth/authStore";
 import { useEffect, useState } from "react";
 import useAnalyticsStore from "@/features/Analytics/analyticsStore";
+import { logger } from "@/lib/log";
+
+const log = logger("auth");
 
 const Auth = () => {
   const { user, updateAuthStore } = useAuthStore();
@@ -18,14 +21,14 @@ const Auth = () => {
           updateAuthStore("admin", session.admin);
           updateAuthStore("user", null);
           updateAnalyticsStore("user", "-");
-          return console.log("[AUTH] Not logged in");
+          return log.info("Not signed in", { admin: session.admin });
         }
 
         updateAuthStore("admin", session.admin);
         updateAuthStore("user", session.user);
         updateAnalyticsStore("user", session.user.name);
 
-        console.log("[AUTH] Logged in as:", session.user.name);
+        log.info("Signed in", { name: session.user.name, admin: session.admin });
       });
     };
 
