@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import TmdbPoster from "./TmdbPoster";
+import { logger } from "@/lib/log";
+
+const log = logger("suggestions");
 
 function GenrePill({ genre }: { genre: string }) {
   return (
@@ -33,7 +36,7 @@ function MovieSuggestor() {
     const res = await fetch(`https://minusten.tv/api/radarr/moviesuggestions`);
     if (!res.ok) {
       const e = { status: res.status, message: await res.text() };
-      console.error("Failed to get suggested movies", e.status, e.message);
+      log.error("Couldn't load suggestions", { status: e.status, message: e.message });
       return null;
     }
     return (await res.json()) as Movie[];
@@ -48,7 +51,7 @@ function MovieSuggestor() {
   };
 
   const showNextMovie = useCallback(() => {
-    console.log("Showing next movie", movie?.title);
+    log.debug("Next suggestion", movie?.title);
     setFading(true);
 
     setTimeout(() => {
@@ -64,7 +67,7 @@ function MovieSuggestor() {
       if (!suggestedMovies) return;
       setMovies(suggestedMovies);
       const randomIndex = Math.floor(Math.random() * suggestedMovies.length);
-      console.log("Initial movie", suggestedMovies[randomIndex].title);
+      log.debug("First suggestion", suggestedMovies[randomIndex].title);
       setMovie(suggestedMovies[randomIndex]);
     })();
   }, []);

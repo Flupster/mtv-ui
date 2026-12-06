@@ -1,4 +1,7 @@
 import type { MediaPlayerClass } from "dashjs";
+import { logger } from "@/lib/log";
+
+const log = logger("player");
 
 export const videoSettings = {
   streaming: {
@@ -48,7 +51,7 @@ export const interceptor: ResponseInterceptor = (r) => {
       .replace('codecs="hev1"', 'codecs="hev1.2.1.L150"');
     r.data = mpd;
 
-    console.log("[HACK] manifest rewritten: static, placeholder duration, availabilityTimeOffset INF, hev1 codec");
+    log.debug("Manifest patched: static, placeholder duration, availabilityTimeOffset INF, full hev1 codec");
   }
   return Promise.resolve(r);
 };

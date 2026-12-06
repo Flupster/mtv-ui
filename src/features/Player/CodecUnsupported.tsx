@@ -3,6 +3,9 @@ import { usePlayer } from "./usePlayer";
 import { type AdaptationSetRemovedNoCapabilitiesEvent } from "dashjs";
 import { toast } from "react-toastify";
 import usePlayerStore from "./playerStore";
+import { logger } from "@/lib/log";
+
+const log = logger("player");
 
 const CodecUnsupportedMessage = (codec: string) => {
   return (
@@ -33,7 +36,7 @@ const CodecUnsupported = () => {
       const codecstring = `${videoData.mimeType}; codecs="${videoData.codecs}"`;
       const isSupported = MediaSource.isTypeSupported(codecstring);
 
-      console.log({ isSupported });
+      log.debug("Codec check", { codec: codecstring, supported: isSupported });
       if (isSupported) return;
 
       // Read the server now, not at mount: the viewer may have switched since.

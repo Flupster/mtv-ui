@@ -7,6 +7,9 @@ import useHotkeys from "@/hooks/useHotkeys";
 import Panel from "@/components/ui/Panel";
 import { BUTTON, BUTTON_PRIMARY, INPUT, LABEL } from "@/components/ui/styles";
 import { convertSrtToVtt, countCues } from "./srt";
+import { logger } from "@/lib/log";
+
+const log = logger("subtitles");
 
 type LoadedFile = { name: string; vtt: string; cues: number };
 
@@ -71,7 +74,7 @@ const AddSubtitleOverlay = () => {
       close();
       setName("");
     } catch (error) {
-      console.error("Failed to upload subtitles:", error);
+      log.error("Upload failed", error);
       toast.error("Failed to upload subtitles");
     } finally {
       setSubmitting(false);

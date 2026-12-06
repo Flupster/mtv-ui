@@ -3,6 +3,9 @@ import PlayerContext from "./PlayerContext";
 import usePlayerStore from "./playerStore";
 import { autoMute, soundAutoplayBlocked } from "./audioStore";
 import { interceptor, videoSettings } from "./dash";
+import { logger } from "@/lib/log";
+
+const log = logger("player");
 
 export const usePlayer = () => {
   const context = use(PlayerContext);
@@ -15,12 +18,12 @@ export const usePlayer = () => {
 
   const initialize = (url?: string) => {
     if (player.isReady()) {
-      console.warn("Player is already initialized");
+      log.debug("Already started, ignoring");
       return;
     }
 
     if (!videoRef.current) {
-      console.error("Video ref is not set");
+      log.error("No video element to attach to");
       return;
     }
 
@@ -32,7 +35,7 @@ export const usePlayer = () => {
     // Start muted rather than have the browser reject play(); the first click or keypress unmutes.
     if (soundAutoplayBlocked()) autoMute(videoRef.current);
 
-    console.log("Initializing player...");
+    log.info("Starting", { url });
     player.initialize(videoRef.current, url, true);
     player.addResponseInterceptor(interceptor);
     player.updateSettings(videoSettings);
@@ -40,7 +43,7 @@ export const usePlayer = () => {
 
   const reinitialize = (url?: string) => {
     if (player.isReady()) {
-      console.log("Resetting player...");
+      log.info("Restarting");
       player.reset();
     }
     initialize(url);

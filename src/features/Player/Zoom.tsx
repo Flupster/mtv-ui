@@ -3,6 +3,9 @@ import { toast, type Id } from "react-toastify";
 import { usePlayer } from "./usePlayer";
 import { detectContentBox, fitTransform } from "./letterbox";
 import useHotkeys from "@/hooks/useHotkeys";
+import { logger } from "@/lib/log";
+
+const log = logger("zoom");
 
 type View = { x: number; y: number; tx: number; ty: number };
 
@@ -21,7 +24,7 @@ const Zoom = () => {
 
   const show = (next: View) => {
     if (Math.abs(next.x) > 3 || Math.abs(next.y) > 3) {
-      console.warn("Zoom limit reached");
+      log.warn("Zoom limit reached", { x: next.x, y: next.y });
       return;
     }
 
@@ -65,7 +68,7 @@ const Zoom = () => {
       );
       if (!box && !stale()) toast.warn("Couldn't detect the picture edges");
     } catch (e) {
-      console.error("Auto fit failed", e);
+      log.error("Auto fit failed", e);
       toast.error("Auto fit failed");
     }
   };

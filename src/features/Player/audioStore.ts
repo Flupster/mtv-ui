@@ -1,4 +1,7 @@
 import { create } from "zustand";
+import { logger } from "@/lib/log";
+
+const log = logger("audio");
 
 type AudioStore = {
   /** We muted the video because the browser won't autoplay with sound; waiting for a click or keypress. */
@@ -23,7 +26,7 @@ const stopWaiting = () => {
 function onGesture() {
   if (mutedVideo?.muted) {
     mutedVideo.muted = false;
-    console.log("[Audio] User interacted, unmuting");
+    log.info("First click or keypress, unmuting");
   }
   stopWaiting();
 }

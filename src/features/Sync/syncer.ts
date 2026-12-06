@@ -1,5 +1,8 @@
 import { MediaPlayerClass } from "dashjs";
 import { Socket } from "socket.io-client";
+import { logger } from "@/lib/log";
+
+const log = logger("sync");
 
 /** One ping to the server: how long the round trip took, and what it says about the clock difference. */
 type ClockSample = { rtt: number; clockOffset: number };
@@ -45,7 +48,7 @@ class SyncerPlugin {
     this.socket.on("connect", this.pingBurst);
     this.pingInterval = setInterval(() => this.updateOffset(), PING_INTERVAL_MS);
 
-    console.log("[SYNC] Syncer initialized");
+    log.debug("Syncer attached");
   }
 
   /** Stop every timer and listener this syncer started. */
@@ -55,11 +58,11 @@ class SyncerPlugin {
     this.burstTimeouts.forEach(clearTimeout);
     this.socket.off("start-sync", this.onStartSync);
     this.socket.off("connect", this.pingBurst);
-    console.log("[SYNC] Syncer destroyed");
+    log.debug("Syncer detached");
   }
 
   private onStartSync = () => {
-    console.log("[SYNC] Received force sync request");
+    log.info("Server asked everyone to resync");
     this.stopSync();
     this.startSync();
   };
@@ -119,7 +122,7 @@ class SyncerPlugin {
       clearTimeout(this.syncTimeout);
     }
 
-    console.log("[SYNC] Finished syncing, new desync:", this.desync);
+    log.info("Caught up", { desync: Math.round(this.desync) });
   }
 
   /** Speed up or slow down so the desync is gone after `duration` ms. */
@@ -127,10 +130,15 @@ class SyncerPlugin {
     this.syncing = true;
 
     const intensity = this.absDesync / duration;
-    this.player.setPlaybackRate(this.desync < 0 ? 1 + intensity : 1 - intensity);
+    const rate = this.desync < 0 ? 1 + intensity : 1 - intensity;
+    this.player.setPlaybackRate(rate);
     this.syncTimeout = setTimeout(() => this.stopSync(), duration);
 
-    console.log("[SYNC] Syncing:", { intensity, duration, desync: this.desync });
+    log.info("Catching up", {
+      desync: Math.round(this.desync),
+      rate: +rate.toFixed(3),
+      over: `${duration / 1000} s`,
+    });
   }
 
   get absDesync() {

@@ -6,6 +6,9 @@ import { servers } from "@/config/servers";
 import { setAnalytics } from "@/features/Analytics/analyticsStore";
 import Menu, { MenuDivider, MenuItem, MenuLabel } from "./Menu";
 import Switch from "@/components/ui/Switch";
+import { logger } from "@/lib/log";
+
+const log = logger("player");
 
 /** One-line switch: Dialup on the left, Quality on the right. The lit side is the one that's on. */
 const QualitySwitch = ({ quality, onToggle }: { quality: boolean; onToggle: () => void }) => (
@@ -39,7 +42,7 @@ const SourceSelector = () => {
   const switchServer = (host: string) => {
     if (host === server) return;
     updatePlayerStore("server", host);
-    console.log("Switching server:", host, strategy);
+    log.info("Switching server", { host, strategy });
     player.updateSource(`https://${host}/${strategy}/stream.mpd`);
   };
 
@@ -47,7 +50,7 @@ const SourceSelector = () => {
   const switchStrategy = (strat: Strategy) => {
     if (strat === strategy) return;
     updatePlayerStore("strategy", strat);
-    console.log("Switching strategy:", server, strat);
+    log.info("Switching quality", { server, strategy: strat });
     reinitialize(`https://${server}/${strat}/stream.mpd`);
   };
 

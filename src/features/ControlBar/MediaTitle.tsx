@@ -4,6 +4,9 @@ import { useControlBarVisible } from "./controlBarStore";
 import { parse } from "parse-torrent-title";
 import { usePlayer } from "@/features/Player/usePlayer";
 import { Star } from "@phosphor-icons/react";
+import { logger } from "@/lib/log";
+
+const log = logger("media");
 
 type TmdbExternalIds = {
   id?: number;
@@ -89,7 +92,7 @@ const MediaTitle = () => {
     if (year) params.set("year", String(year));
     const res = await fetch(`/api/tmdb/search/${type}?${params}`, { signal });
     if (!res.ok) {
-      console.error("TMDB search failed", res.status, await res.text());
+      log.error("TMDB search failed", { status: res.status, body: await res.text() });
       return null;
     }
     return (await res.json()) as TmdbMeta;
@@ -98,7 +101,7 @@ const MediaTitle = () => {
   const getExternalIds = async (type: "movie" | "tv", id: number, signal: AbortSignal) => {
     const res = await fetch(`/api/tmdb/${type}/${id}/external_ids`, { signal });
     if (!res.ok) {
-      console.error("TMDB external ids fetch failed", res.status, await res.text());
+      log.error("TMDB external IDs failed", { status: res.status, body: await res.text() });
       return null;
     }
     return (await res.json()) as TmdbExternalIds;
@@ -107,7 +110,7 @@ const MediaTitle = () => {
   const getEpisodeRatings = async (id: number, signal: AbortSignal) => {
     const res = await fetch(`/api/tmdb/tv/${id}/episode_ratings`, { signal });
     if (!res.ok) {
-      console.error("SeriesGraph episode ratings fetch failed", res.status, await res.text());
+      log.error("SeriesGraph episode ratings failed", { status: res.status, body: await res.text() });
       return null;
     }
     const data = (await res.json()) as SeriesGraphRatingsResponse;
@@ -164,7 +167,7 @@ const MediaTitle = () => {
       } catch (err) {
         // A newer file replaced this one mid-lookup; its own lookup is already running.
         if (controller.signal.aborted) return;
-        console.error("Error fetching TMDB meta", err);
+        log.error("Couldn't load TMDB details", err);
         setMeta(NO_META);
       }
     })();
@@ -184,7 +187,7 @@ const MediaTitle = () => {
       const episode = parsed.episode?.toString().padStart(2, "0");
       const thirtyrocks = parsed.title?.toLowerCase().includes("30 rock") ?? false;
       const year = parsed.year && thirtyrocks ? 2006 : parsed.year;
-      console.log("[MediaTitle] Parsed file name:", parsed);
+      log.debug("Parsed file name", parsed);
       setMediaInfo({
         title: parsed.title ?? fileName,
         year: year ?? null,
@@ -193,7 +196,7 @@ const MediaTitle = () => {
         pretty: season && episode ? `S${season}E${episode}` : null,
       });
     } catch (error) {
-      console.error("Error parsing file name:", error);
+      log.error("Couldn't parse the file name", error);
       setMediaInfo({ title: fileName, year: null, episode: null, season: null, pretty: null });
     }
   }, []);

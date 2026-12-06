@@ -9,6 +9,9 @@ import { SpinnerBall, Monitor, SpeakerHigh } from "@phosphor-icons/react";
 import useAuthStore from "@/features/Auth/authStore";
 import { setAnalytics } from "@/features/Analytics/analyticsStore";
 import { type MediaPlayerClass } from "dashjs";
+import { logger } from "@/lib/log";
+
+const log = logger("sync");
 
 declare global {
   interface Window {
@@ -60,7 +63,7 @@ const SyncController = () => {
     window.syncer = syncer;
 
     const onStarted = () => {
-      console.log("[SYNC] Playback started, checking desync");
+      log.debug("Playback started, checking desync");
       checkDesync();
     };
 
@@ -77,20 +80,20 @@ const SyncController = () => {
       });
 
       if (!player.isReady()) {
-        console.log("[SYNC] Player is uninitialized, waiting...");
+        log.debug("Player not ready, waiting");
         setLive(false);
         return;
       }
 
       if (syncer.starttime === -1) {
-        console.log("[SYNC] No start time, resetting");
+        log.info("Nothing is live, stopping the player");
         setLive(false);
         player.reset();
         return;
       }
 
       if (syncer.expectedTime > player.duration() * 1000) {
-        console.log("[SYNC] Stream has ended, resetting", {
+        log.info("Stream has ended, stopping the player", {
           expected: syncer.expectedTime,
           duration: player.duration() * 1000,
         });
@@ -100,41 +103,41 @@ const SyncController = () => {
       }
 
       if (player.isPaused()) {
-        console.log("[SYNC] Player is paused, force play");
+        log.debug("Paused, resuming");
         player.play();
       }
 
-      console.log("[SYNC] Player is live, setting live");
+      log.debug("Live", { desync: Math.round(syncer.desync) });
       setLive(true);
 
       if (syncer.absDesync > 5000) {
-        console.log("[SYNC] Player is far behind live, seek to live edge");
+        log.info("Over 5 s off, jumping to live", { desync: Math.round(syncer.desync) });
         syncer.stopSync();
         return syncer.seekToLive(true);
       }
 
       if (syncer.syncing) {
-        return console.log("[SYNC] Player is already syncing, wait");
+        return log.debug("Already catching up");
       }
 
       if (syncer.absDesync > 1000) {
-        console.log("[SYNC] Player is desynced, starting sync");
+        log.debug("Over 1 s off");
         return syncer.startSync();
       }
 
       if (syncer.absDesync > 250) {
-        console.log("[SYNC] Player is slightly desynced, starting sync");
+        log.debug("Over 250 ms off");
         return syncer.startSync(5000);
       }
 
       if (syncer.absDesync > 100) {
-        console.log("[SYNC] Player is TINY TINY desynced, starting sync");
+        log.debug("Over 100 ms off");
         return syncer.startSync(3000);
       }
     };
 
     const onStartTime = (starttime: number) => {
-      console.log("[SYNC] Received new start time: ", starttime);
+      log.info("Start time from server", { starttime });
 
       // start time has not changed, do nothing.
       if (syncer.starttime === starttime) return;
@@ -148,7 +151,7 @@ const SyncController = () => {
       }
 
       if (!player.isReady()) {
-        console.log("[SYNC] initialize player...");
+        log.debug("Player not started yet, starting it");
         initialize();
       } else {
         syncer.seekToLive(true);
@@ -184,7 +187,7 @@ const SyncController = () => {
 
     const onPlaying = () => {
       const loadTime = Date.now() - start;
-      console.log("[Analytics] Video Loaded", loadTime);
+      log.info("Video playing", { loadTime: `${loadTime} ms` });
       setAnalytics({ loadTime });
       player.off("playbackPlaying", onPlaying);
     };
@@ -200,7 +203,7 @@ const SyncController = () => {
   useEffect(() => {
     const onPlaybackNotAllowed = () => {
       if (!videoRef.current) return;
-      console.warn("Playback not allowed, retrying muted until the first click or keypress...");
+      log.warn("Browser blocked playback, retrying muted until the first click or keypress");
       autoMute(videoRef.current);
       reinitialize();
     };
@@ -213,7 +216,7 @@ const SyncController = () => {
 
   useEffect(() => {
     const onNewStream = () => {
-      console.log("New Stream, Attaching in 10s...");
+      log.info("New stream starting, attaching in 10 s");
       setTimeout(reinitialize, 10000);
     };
 
