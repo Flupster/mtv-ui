@@ -3,7 +3,7 @@ import { socket } from "@/lib/socket";
 import useAuthStore from "@/features/Auth/authStore";
 import { Spinner } from "@phosphor-icons/react";
 import { LABEL } from "@/components/ui/styles";
-import { desyncTone, formatNumber } from "./format";
+import { desyncTone, formatNumber, isValidDesync } from "./format";
 
 type Value = string | number | boolean | string[] | null;
 type Row = Record<string, Value>;
@@ -43,8 +43,15 @@ const Cell = ({ k, value }: { k: string; value: Value }) => {
     );
   }
   if (typeof value === "number") {
-    const tone = k === "desync" && value !== -1 ? desyncTone(value) : "";
-    return <span className={tone}>{formatNumber(k, value)}</span>;
+    if (k === "desync") {
+      // Out-of-range readings show as "–"; the raw value stays available on hover.
+      return isValidDesync(value) ? (
+        <span className={desyncTone(value)}>{formatNumber(k, value)}</span>
+      ) : (
+        <span title={value === -1 ? undefined : `${value.toFixed(0)} ms`}>–</span>
+      );
+    }
+    return <span>{formatNumber(k, value)}</span>;
   }
   if (Array.isArray(value)) return <>{value.join(", ")}</>;
   return <>{value || "–"}</>;
