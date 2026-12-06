@@ -12,6 +12,7 @@ bun install
 bun dev          # dev server
 bun run typecheck
 bun run lint
+bun run test     # unit and component tests (Vitest); `bun run test:watch` to rerun on save
 bun run build    # type-check, then build to dist/
 ```
 
@@ -28,6 +29,15 @@ The socket connects to `https://minusten.tv`. The `/api` and `/session` requests
 - **Layout**: each feature lives in [`src/features/`](src/features/) with its own components and zustand store. Shared pieces are in `components/ui`, `hooks`, `lib`, `config` and `types`. Import across folders with `@/…`.
 - **Not-live screens**: [`src/features/NotLive/Screens/`](src/features/NotLive/Screens/) has one folder per screen shown while nothing is playing.
 - **State**: Player settings (server, quality, volume, subtitle size and position) persist in localStorage.
+
+## Tests
+
+Tests sit next to the code they test, as `*.test.ts(x)`. They run on [Vitest](https://vitest.dev) with
+[React Testing Library](https://testing-library.com/react) in a fake DOM (happy-dom).
+[`src/test/`](src/test/) has the shared helpers:
+
+- `mockSocket.ts`: a stand-in for `@/lib/socket`, which would otherwise connect to minusten.tv on import.
+- `player.tsx`: a fake dash.js player, and `renderWithPlayer` to render inside the player context.
 
 ## Shortcuts
 
