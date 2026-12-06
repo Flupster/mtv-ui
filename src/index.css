@@ -108,3 +108,58 @@ select option {
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.2) transparent;
 }
+
+/*
+ * Toasts in the shared popup style (see PANEL in components/ui/styles.ts).
+ * Variables are set on .Toastify so they win over react-toastify's :root defaults whatever the load order.
+ */
+.Toastify {
+  --toastify-color-dark: rgb(0 0 0 / 0.5);
+  --toastify-text-color-dark: var(--color-whiteish);
+  --toastify-font-family: ui-sans-serif, system-ui, sans-serif;
+  --toastify-toast-width: 300px;
+  --toastify-toast-min-height: 0;
+  --toastify-toast-padding: 10px 12px;
+  --toastify-toast-bd-radius: 0.75rem;
+  --toastify-toast-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+  --toastify-color-progress-dark: rgb(255 255 255 / 0.4);
+  --toastify-color-progress-bgo: 0;
+  --toastify-color-progress-info: rgb(255 255 255 / 0.4);
+  --toastify-color-progress-success: #4ade80;
+  --toastify-color-progress-warning: #fbbf24;
+  --toastify-color-progress-error: #f87171;
+  --toastify-icon-color-info: var(--color-whiteish);
+  --toastify-icon-color-success: #4ade80;
+  --toastify-icon-color-warning: #fbbf24;
+  --toastify-icon-color-error: #f87171;
+}
+
+.Toastify .Toastify__toast {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(12px);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.Toastify .Toastify__toast-icon {
+  width: 16px;
+  margin-inline-end: 8px;
+}
+
+.Toastify .Toastify__progress-bar--wrp {
+  height: 2px;
+}
+
+.Toastify .Toastify__close-button {
+  position: static;
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  align-self: center;
+  color: var(--color-whiteish);
+  opacity: 0.6;
+}
+
+.Toastify .Toastify__close-button:hover {
+  color: white;
+  opacity: 1;
+}
