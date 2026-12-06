@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.3.0](https://github.com/Flupster/mtv-ui/compare/v1.2.1...v1.3.0) (2026-12-06)
+
+### Features
+
+* **suggestions:** full-screen backdrop redesign with crossfades, up next queue and countdown ([9ff6058](https://github.com/Flupster/mtv-ui/commit/9ff60587c793d5c4f3a766cc6ca7275d0e72db93))
+* **suggestions:** work on phones: poster background when upright, swipe and step buttons ([9ef72aa](https://github.com/Flupster/mtv-ui/commit/9ef72aadee249e3213231ecd465f3dc981f50752))
+
+### Bug Fixes
+
+* **suggestions:** keep the up next posters steady and evenly sized ([56de8cf](https://github.com/Flupster/mtv-ui/commit/56de8cf43c427ce94afe3ea2142ebef28670ab7e))
+* **ui:** fit the control bar on phones and size to the visible viewport ([273f429](https://github.com/Flupster/mtv-ui/commit/273f429a869314d120a749998af2e4bf244e6e8f))
+
+### Refactoring
+
+* **suggestions:** drop the header label ([53d5174](https://github.com/Flupster/mtv-ui/commit/53d5174d706617d99011c800729275a987b09108))
+
 ## [1.2.1](https://github.com/Flupster/mtv-ui/compare/v1.2.0...v1.2.1) (2026-12-06)
 
 ### Bug Fixes
