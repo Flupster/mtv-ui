@@ -24,7 +24,7 @@ const countCues = (vtt: string) => (vtt.match(/-->/g) ?? []).length;
 
 const uploadSubtitle = (vtt: string, label: string) => {
   const subtitle: SocketSubtitle = { srclang: "en", label, data: vtt, default: false };
-  return fetch("/api2/subs", {
+  return fetch("/api/subs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ subtitles: [subtitle] }),

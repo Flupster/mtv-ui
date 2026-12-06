@@ -15,7 +15,7 @@ bun run lint
 bun run build    # type-check, then build to dist/
 ```
 
-The socket connects to `https://minusten.tv`. The `/api2` and `/session` requests are relative, so they only work when the page is served from the site itself.
+The socket connects to `https://minusten.tv`. The `/api` and `/session` requests are relative, so they only work when the page is served from the site itself.
 
 ## How it works
 

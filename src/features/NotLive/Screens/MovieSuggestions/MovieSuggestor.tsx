@@ -30,7 +30,7 @@ function MovieSuggestor() {
   const [fading, setFading] = useState(false);
 
   const getMovieSuggestions = async () => {
-    const res = await fetch(`https://minusten.tv/api2/radarr/moviesuggestions`);
+    const res = await fetch(`https://minusten.tv/api/radarr/moviesuggestions`);
     if (!res.ok) {
       const e = { status: res.status, message: await res.text() };
       console.error("Failed to get suggested movies", e.status, e.message);

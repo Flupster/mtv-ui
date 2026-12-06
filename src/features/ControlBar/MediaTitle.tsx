@@ -87,7 +87,7 @@ const MediaTitle = () => {
   const getMeta = async (type: "movie" | "tv", query: string, year: number | null, signal: AbortSignal) => {
     const params = new URLSearchParams({ query });
     if (year) params.set("year", String(year));
-    const res = await fetch(`/api2/tmdb/search/${type}?${params}`, { signal });
+    const res = await fetch(`/api/tmdb/search/${type}?${params}`, { signal });
     if (!res.ok) {
       console.error("TMDB search failed", res.status, await res.text());
       return null;
@@ -96,7 +96,7 @@ const MediaTitle = () => {
   };
 
   const getExternalIds = async (type: "movie" | "tv", id: number, signal: AbortSignal) => {
-    const res = await fetch(`/api2/tmdb/${type}/${id}/external_ids`, { signal });
+    const res = await fetch(`/api/tmdb/${type}/${id}/external_ids`, { signal });
     if (!res.ok) {
       console.error("TMDB external ids fetch failed", res.status, await res.text());
       return null;
@@ -105,7 +105,7 @@ const MediaTitle = () => {
   };
 
   const getEpisodeRatings = async (id: number, signal: AbortSignal) => {
-    const res = await fetch(`/api2/tmdb/tv/${id}/episode_ratings`, { signal });
+    const res = await fetch(`/api/tmdb/tv/${id}/episode_ratings`, { signal });
     if (!res.ok) {
       console.error("SeriesGraph episode ratings fetch failed", res.status, await res.text());
       return null;
