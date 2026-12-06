@@ -6,21 +6,9 @@ import useAuthStore from "@/features/Auth/authStore";
 import useHotkeys from "@/hooks/useHotkeys";
 import Panel from "@/components/ui/Panel";
 import { BUTTON, BUTTON_PRIMARY, INPUT, LABEL } from "@/components/ui/styles";
+import { convertSrtToVtt, countCues } from "./srt";
 
 type LoadedFile = { name: string; vtt: string; cues: number };
-
-const convertSrtToVtt = (srt: string): string =>
-  "WEBVTT FILE\r\n\r\n".concat(
-    srt
-      .replace(/\{\\([ibu])\}/g, "</$1>")
-      .replace(/\{\\([ibu])1\}/g, "<$1>")
-      .replace(/\{([ibu])\}/g, "<$1>")
-      .replace(/\{\/([ibu])\}/g, "</$1>")
-      .replace(/(\d\d:\d\d:\d\d),(\d\d\d)/g, "$1.$2")
-      .concat("\r\n\r\n"),
-  );
-
-const countCues = (vtt: string) => (vtt.match(/-->/g) ?? []).length;
 
 const uploadSubtitle = (vtt: string, label: string) => {
   const subtitle: SocketSubtitle = { srclang: "en", label, data: vtt, default: false };

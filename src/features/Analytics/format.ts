@@ -1,0 +1,44 @@
+import { servers } from "@/config/servers";
+
+const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
+const clock = (s: number) => `${pad(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}`;
+
+/** Format one analytics value for the table; -1 means "no value yet". */
+export const formatNumber = (key: string, v: number): string => {
+  if (v === -1) return "–";
+  switch (key) {
+    case "time":
+      return clock(v);
+    case "desync":
+    case "loadTime":
+      return `${v.toFixed(0)} ms`;
+    case "timeDesync":
+      return `${(v / 1000).toFixed(2)} s`;
+    case "latency":
+      return `${(v * 1000).toFixed(1)} ms`;
+    case "buffered":
+      return `${v.toFixed(1)} s`;
+    case "bandwidth":
+      return `${(v / 125000).toFixed(1)} Mbps`;
+    case "totalBytes":
+      return v >= 1073741824 ? `${(v / 1073741824).toFixed(2)} GB` : `${(v / 1048576).toFixed(1)} MB`;
+    case "volume":
+      return `${(v * 100).toFixed(0)}%`;
+    case "amplitude":
+      return `${v.toFixed(1)}×`;
+    case "source":
+      return servers[v]?.label ?? "–";
+    case "audioTrack":
+      return v.toFixed(0);
+    default:
+      return v.toFixed(2);
+  }
+};
+
+// Green when in sync, amber when drifting, red when well off.
+export const desyncTone = (ms: number) => {
+  const abs = Math.abs(ms);
+  if (abs < 250) return "text-emerald-400";
+  if (abs < 1000) return "text-amber-300";
+  return "text-red-400";
+};
