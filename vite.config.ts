@@ -7,6 +7,10 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   // "@/..." imports resolve to src/ (paths in tsconfig.json).
   resolve: { tsconfigPaths: true },
+  // In dev (and `vite preview`) the page isn't served by minusten.tv, so send its relative /api
+  // requests there, as nginx does in production. Note: these hit the live backend.
+  server: { proxy: { "/api": { target: "https://minusten.tv", changeOrigin: true } } },
+  preview: { proxy: { "/api": { target: "https://minusten.tv", changeOrigin: true } } },
   build: {
     // dash.js alone is ~1 MB; the single bundle is expected to be large.
     chunkSizeWarningLimit: 1500,

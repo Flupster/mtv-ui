@@ -21,7 +21,7 @@ Works with [Bun](https://bun.sh) or with Node.js (22.12+, 24, or 26+) and npm.
 
 Only `bun.lock` is committed, so npm installs resolve the newest versions allowed by `package.json`.
 
-The socket connects to `https://minusten.tv`. The `/api` and `/session` requests are relative, so they only work when the page is served from the site itself.
+The socket connects to `https://minusten.tv`. The `/api` requests are relative: in production nginx sends them to the backend, and in dev (and `vite preview`) Vite proxies them to minusten.tv. So in dev they hit the **live** backend; an uploaded subtitle reaches real viewers. `/session` (Discord sign-in) only works on the site itself.
 
 ## How it works
 
