@@ -7,14 +7,19 @@ Built with React 19 (with the React Compiler), Vite, Tailwind CSS v4, dash.js, s
 
 ## Commands
 
-```sh
-bun install
-bun dev          # dev server
-bun run typecheck
-bun run lint
-bun run test     # unit and component tests (Vitest); `bun run test:watch` to rerun on save
-bun run build    # type-check, then build to dist/
-```
+Works with [Bun](https://bun.sh) or with Node.js (22.12+, 24, or 26+) and npm.
+
+| Bun                 | npm                 | What it does                                                   |
+| ------------------- | ------------------- | -------------------------------------------------------------- |
+| `bun install`       | `npm install`       | Install dependencies                                           |
+| `bun dev`           | `npm run dev`       | Dev server                                                     |
+| `bun run typecheck` | `npm run typecheck` | Type-check (TypeScript 7)                                      |
+| `bun run lint`      | `npm run lint`      | Lint (oxlint)                                                  |
+| `bun run format`    | `npm run format`    | Format (oxfmt); `format:check` only reports                    |
+| `bun run test`      | `npm test`          | Unit and component tests (Vitest); `test:watch` reruns on save |
+| `bun run build`     | `npm run build`     | Type-check, then build to `dist/`                              |
+
+Only `bun.lock` is committed, so npm installs resolve the newest versions allowed by `package.json`.
 
 The socket connects to `https://minusten.tv`. The `/api` and `/session` requests are relative, so they only work when the page is served from the site itself.
 
