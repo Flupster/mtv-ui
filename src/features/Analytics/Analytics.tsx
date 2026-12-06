@@ -11,6 +11,9 @@ const REPORT_EVERY_MS = 1000;
 /** Stalls are counted over this window, so the number reflects how playback is going now. */
 const STALL_WINDOW_MS = 10 * 60 * 1000;
 
+/** Stalls this soon after a stream starts are the buffer filling up for the first time, not a problem. */
+const STALL_GRACE_MS = 10 * 1000;
+
 /** The share of frames the browser dropped so far, or -1 before any were decoded. */
 const droppedShare = (video: HTMLVideoElement | null) => {
   const quality = video?.getVideoPlaybackQuality?.();
@@ -24,6 +27,10 @@ const Analytics = () => {
 
   useEffect(() => {
     let stallTimes: number[] = [];
+    let graceUntil = Date.now() + STALL_GRACE_MS;
+    const onStreamInitialized = () => {
+      graceUntil = Date.now() + STALL_GRACE_MS;
+    };
     const recentStalls = () => {
       const since = Date.now() - STALL_WINDOW_MS;
       stallTimes = stallTimes.filter((t) => t >= since);
@@ -44,7 +51,7 @@ const Analytics = () => {
     };
 
     const onBufferStalled = (e: BufferEvent) => {
-      if (e.mediaType !== "video") return;
+      if (e.mediaType !== "video" || Date.now() < graceUntil) return;
       stallTimes.push(Date.now());
       setAnalytics({ stalls: recentStalls() });
     };
@@ -61,10 +68,12 @@ const Analytics = () => {
     player.on("playbackTimeUpdated", onPlaybackTimeUpdated);
     player.on("fragmentLoadingCompleted", onFragmentLoadingCompleted);
     player.on("bufferStalled", onBufferStalled);
+    player.on("streamInitialized", onStreamInitialized);
     return () => {
       player.off("playbackTimeUpdated", onPlaybackTimeUpdated);
       player.off("fragmentLoadingCompleted", onFragmentLoadingCompleted);
       player.off("bufferStalled", onBufferStalled);
+      player.off("streamInitialized", onStreamInitialized);
     };
   }, [player, videoRef]);
 
