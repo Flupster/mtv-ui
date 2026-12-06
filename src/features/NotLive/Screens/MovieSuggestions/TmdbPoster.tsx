@@ -1,4 +1,5 @@
 import { Star } from "@phosphor-icons/react";
+import { tmdbImage } from "./tmdbImage";
 
 function TmdbPoster({ movie }: { movie: Movie }) {
   const openImdbPopup = () =>
@@ -7,7 +8,7 @@ function TmdbPoster({ movie }: { movie: Movie }) {
   return (
     <div className="cursor-pointer font-square" onClick={openImdbPopup}>
       <img
-        src={movie.remotePoster}
+        src={tmdbImage(movie.remotePoster, "w780")}
         alt={movie.title}
         className="max-h-full max-w-full min-h-96 min-w-64 w-auto h-auto object-contain rounded-2xl drop-shadow-2xl"
       />

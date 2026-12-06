@@ -10,21 +10,24 @@ body {
 
 @font-face {
   font-family: "Bungee";
-  src: url("/fonts/Bungee.ttf") format("truetype");
+  src: url("/fonts/Bungee.woff2") format("woff2");
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Square";
-  src: url("/fonts/Square.ttf") format("truetype");
+  src: url("/fonts/Square.woff2") format("woff2");
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
 }
 
 @font-face {
   font-family: "ShareTechMono";
-  src: url("/fonts/ShareTechMono.ttf") format("truetype");
+  src: url("/fonts/ShareTechMono.woff2") format("woff2");
+  font-display: swap;
   font-weight: normal;
   font-style: normal;
 }

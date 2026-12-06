@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import TmdbPoster from "./TmdbPoster";
 import { logger } from "@/lib/log";
+import { tmdbImage } from "./tmdbImage";
 
 const log = logger("suggestions");
 
@@ -96,7 +97,7 @@ function MovieSuggestor() {
     <div className="relative w-screen h-screen" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
       <div className="absolute inset-0">
         <img
-          src={getBackgroundImage(movie)?.remoteUrl}
+          src={tmdbImage(getBackgroundImage(movie)?.remoteUrl, "w1280")}
           className="absolute ml-64 mt-20 w-full h-full object-cover blur-sm scale-125 transition-opacity duration-1000"
           style={{ opacity: fading ? 0 : 1 }}
         />
